@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,258 +7,307 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PS135">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1e20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/APP/manifest.json">
 <link rel="apple-touch-icon" href="/APP/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/APP/icon-192.png">
-<title>PS135 相機</title>
+<title>PS135 Camera</title>
+<meta name="description" content="An unofficial app for the Rewindpix PS135: load film looks, develop photos on your phone, and save them to iPhone Photos.">
 <style>
-/* 放在相機記憶卡根目錄，用 http://192.168.1.254/app.html 開。手機連相機 Wi-Fi 時沒有網路，所以不載入任何外部資源。 */
+/* 放在相機記憶卡根目錄，用 http://192.168.1.254/app.html 開。手機連相機 Wi-Fi 時沒有網路，所以不載入任何外部資源。
+   外觀：照 Apple「照片」與「相機」的原生樣式。SF 系統字（iPhone 內建）、iOS 系統色、圓角分組清單、膠囊按鈕、懸浮的毛玻璃分頁列；
+   一般畫面用藍色，照片和底片的編輯畫面跟「照片」的編輯模式一樣是黑底黃色。深淺色跟著系統。
+   字級（iOS 的文字樣式）：34 大標題／22 區塊標題／17 內文與按鈕／15 副標／13 註解／12 照片上的標籤／11 分頁列
+   內文跟著 iPhone 的「文字大小」（根字級是 -apple-system-body），上限約 1.6 倍；分頁列、分段控制這類控制項維持固定大小 */
 :root {
-  --bg: #eef0f0; --panel: #ffffff; --sunk: #e3e7e7; --fg: #161a1c; --muted: #5d686b; --line: #d3d9da;
-  --accent: #b4561f; --accent-ink: #ffffff; --ok: #2d7a4c; --warn: #9a6f00; --bad: #b3261e; --bad-ink: #ffffff;
-  --sans: -apple-system, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-  --mono: ui-monospace, Menlo, monospace;
-  --tab-h: 58px;
+  --bg: #f2f2f7; --panel: #ffffff; --sunk: #e5e5ea; --fill: rgba(118, 118, 128, .12); --fill-2: rgba(118, 118, 128, .2);
+  --fg: #000000; --muted: #6c6c70; --line: rgba(60, 60, 67, .29);
+  --tint: #005ecb; --accent: #0071e3; --accent-ink: #ffffff;
+  --ok: #1f7a35; --warn: #c93400; --bad: #d70015; --bad-fill: #d70015; --bad-ink: #ffffff; --on: #34c759;
+  --glass: rgba(255, 255, 255, .72); --glass-line: rgba(0, 0, 0, .08); --seg-on: #ffffff; --shade: rgba(0, 0, 0, .45);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-large: min(2rem, 48px); --t-title2: min(1.294rem, 31px); --t-title3: min(1.176rem, 28px);   /* 34／22／20，上限 1.4 倍 */
+  --t-body: min(1rem, 27px); --t-sub: min(0.8824rem, 24px); --t-foot: min(0.7647rem, 21px);       /* 17／15／13，上限 1.6 倍 */
+  --tab-h: 62px; --tab-gap: 10px; --radius: 12px;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #101314; --panel: #1a1e20; --sunk: #242a2c; --fg: #e6ebec; --muted: #98a4a7; --line: #2d3437;
-    --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #000000; --panel: #1c1c1e; --sunk: #2c2c2e; --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .32);
+    --fg: #ffffff; --muted: #98989f; --line: rgba(84, 84, 88, .65);
+    --tint: #4ca4ff; --ok: #30d158; --warn: #ff9f0a; --bad: #ff8278; --bad-ink: #ffffff; --on: #30d158;
+    --glass: rgba(40, 40, 42, .72); --glass-line: rgba(255, 255, 255, .1); --seg-on: #636366; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --bg: #101314; --panel: #1a1e20; --sunk: #242a2c; --fg: #e6ebec; --muted: #98a4a7; --line: #2d3437;
-  --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; }
+/* 手動選深色；照片與底片的編輯畫面、存檔選單不管系統深淺都是深色 */
+:root[data-theme="dark"], .sheet.editor, #v-export { --bg: #000000; --panel: #1c1c1e; --sunk: #2c2c2e; --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .32);
+  --fg: #ffffff; --muted: #98989f; --line: rgba(84, 84, 88, .65);
+  --tint: #4ca4ff; --ok: #30d158; --warn: #ff9f0a; --bad: #ff8278; --bad-ink: #ffffff; --on: #30d158;
+  --glass: rgba(40, 40, 42, .72); --glass-line: rgba(255, 255, 255, .1); --seg-on: #636366; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); -webkit-text-size-adjust: 100%; touch-action: manipulation; }
-button, input, select { font: inherit; color: inherit; }
+html, body { margin: 0; overflow-x: clip; }
+html { font-size: 17px; font: -apple-system-body; }
+body { background: var(--bg); color: var(--fg); font: var(--t-body)/1.35 var(--sans); letter-spacing: -.01em; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; touch-action: manipulation; }
+::selection { background: color-mix(in srgb, var(--tint) 30%, transparent); }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
 button, .btn, .tile, .ftile, .slotc, .preset { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.btn, .chip, .seg button, .modebar button, .tile, .ftile, .slotc, .preset, .st { transition: transform .12s ease, opacity .12s ease, background-color .15s ease; }
-.btn:active:not(:disabled), .chip:active, .seg button:active, .modebar button:active, .st:active { transform: scale(.96); }
-.tile:active, .ftile:active, .slotc:active, .preset:active { transform: scale(.97); opacity: .85; }
-nav.tabs a:active { opacity: .6; }
-output, .st { font-variant-numeric: tabular-nums; }
-.sheet.on { animation: sheet-in .24s cubic-bezier(.2, .8, .2, 1); }
-@keyframes sheet-in { from { transform: translateY(18px); opacity: 0; } }
+.btn, .chip, .seg button, .modebar button, .tile, .ftile, .slotc, .preset, .st, .ibtn { transition: transform .15s ease, opacity .15s ease, background-color .2s ease; }
+.btn:active:not(:disabled), .chip:active, .st:active, .ibtn:active { transform: scale(.96); }
+.tile:active, .ftile:active, .preset:active { opacity: .7; }
+.slotc:active, .li:active { background: var(--sunk); }
+nav.tabs a:active { transform: scale(.94); }
+output, .st, .li dd { font-variant-numeric: tabular-nums; }
+.sheet.on { animation: sheet-in .32s cubic-bezier(.2, .9, .25, 1); }
+@keyframes sheet-in { from { transform: translateY(32px); opacity: 0; } }
 .tile canvas { opacity: 0; transition: opacity .25s ease; }
 .tile.ready canvas { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; }
+  .spin { animation: blink .9s ease-in-out infinite alternate !important; } }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* 可點範圍：外觀維持 iOS 的尺寸，透明的 ::after 把觸控範圍撐到至少 44×44 */
+.ibtn, .btn.small, .chip, .seg button, .modebar button, .adj-head button { position: relative; }
+.ibtn::after, .cmpbtn::after, .st::after, .btn.small::after, .chip::after, .seg button::after, .modebar button::after, .adj-head button::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
-/* ---------- 連線狀態與這卷剩幾張：右上角的標籤；斷線時變紅，點一下重試，下方短暫顯示原因 ---------- */
-.st { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 6px;
-  border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; }
+/* ---------- 頁首：大標題，右邊是連線狀態與這卷剩幾張 ---------- */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 6px 0 2px; }
+h1 { font-size: var(--t-large); line-height: 1.2; font-weight: 700; letter-spacing: .01em; margin: 0; }
+h2 { font-size: var(--t-title2); line-height: 1.25; font-weight: 700; margin: 0; }
+.st { position: absolute; right: 16px; top: calc(26px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 6px; height: 32px; border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--fg); padding: 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .st .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .st[data-state="ok"] .dot { background: var(--ok); }
 .st[data-state="slow"] .dot { background: var(--warn); }
-.st[data-state="down"] .dot { background: var(--bad); }
 .st[data-busy] .dot { animation: blink .8s infinite alternate; }
-.st.full { color: var(--bad); border-color: var(--bad); }
-.st[data-state="down"] { background: var(--bad); border-color: var(--bad); color: var(--bad-ink); }
+.st.full { color: var(--bad); }
+.st[data-state="down"] { background: var(--bad-fill); color: var(--bad-ink); }
 .st[data-state="down"] .dot { background: var(--bad-ink); }
-.st-hint { position: absolute; right: 16px; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 21; max-width: 250px; margin: 0; padding: 8px 11px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; animation: fade-in .15s ease; }
+.st-hint { position: absolute; right: 16px; top: calc(60px + env(safe-area-inset-top, 0px)); z-index: 21; max-width: 260px; margin: 0; padding: 10px 14px; border-radius: 14px;
+  background: var(--panel); color: var(--fg); font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); animation: fade-in .15s ease; }
 @keyframes blink { to { opacity: .25; } }
 
 /* ---------- 版面 ---------- */
-main { position: relative; max-width: 620px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--tab-h) + 24px + env(safe-area-inset-bottom, 0px)); }
-section.page { display: none; flex-direction: column; gap: 12px; }
+main { position: relative; max-width: 620px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--tab-h) + var(--tab-gap) + 32px + env(safe-area-inset-bottom, 0px)); }
+section.page { display: none; flex-direction: column; gap: 14px; }
 section.page.on { display: flex; }
-h1 { font-size: 22px; margin: 2px 0 0; }
-h2 { font-size: 16px; margin: 0; }
-.hint { font-size: 13px; color: var(--muted); margin: 0; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hint { font-size: var(--t-foot); color: var(--muted); margin: 0; }
+.card { background: var(--panel); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
-.seg { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 10px; overflow-x: auto; }
-.seg button { flex: 1 0 auto; border: 0; background: transparent; color: var(--muted); padding: 8px 12px; border-radius: 7px; font-weight: 600; font-size: 14px; white-space: nowrap; }
-.seg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-.btn { border: 1px solid var(--line); background: var(--panel); padding: 11px 14px; border-radius: 11px; font-weight: 600; font-size: 15px; text-align: center; text-decoration: none; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.danger { border-color: var(--bad); color: var(--bad); }
-.btn.small { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
-.btn:disabled { background: var(--sunk); border-color: var(--sunk); color: var(--muted); }   /* 灰底灰字：比半透明好認，主要按鈕停用時也不會像一塊淡橘色 */
-.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-input[type="text"], select { width: 100%; border: 1px solid var(--line); background: var(--sunk); border-radius: 9px; padding: 9px 11px; font-size: 16px; }
-input:disabled { opacity: .6; }
-.msg { font-size: 14px; margin: 0; }
+/* 分段控制：灰色軌道，選中的一格是浮起來的白色（深色是灰色）圓角塊 */
+.seg { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); overflow-x: auto; }
+.seg button { flex: 1 0 auto; border: 0; background: transparent; color: var(--fg); padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--seg-on); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+/* 按鈕：膠囊。一般是灰底藍字，主要動作是藍底白字，刪除是紅字 */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border: 0; border-radius: 999px; background: var(--fill); color: var(--tint); padding: 0 20px; font-size: var(--t-body); font-weight: 600; text-align: center; text-decoration: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.danger { color: var(--bad); }
+.btn[data-armed] { background: var(--bad-fill); color: var(--bad-ink); }   /* 危險動作「再按一次確認」時整顆變紅 */
+.btn.small { min-height: 34px; padding: 0 14px; font-size: 15px; }
+.btn:disabled { background: var(--fill); color: var(--muted); cursor: not-allowed; opacity: .6; }
+.btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 8px; }   /* 上下 10px：兩列的擴大點按範圍剛好接上，不會互相蓋住 */
+.chip { border: 0; background: var(--fill); color: var(--fg); border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+input[type="text"], select { width: 100%; border: 0; background: var(--fill); color: var(--fg); border-radius: 10px; padding: 11px 12px; font-size: var(--t-body); }
+input[type="text"]:focus-visible { outline-offset: 0; }
+input:disabled { opacity: .55; cursor: not-allowed; }
+.msg { font-size: var(--t-sub); margin: 0; }
 .msg:empty { display: none; }
 .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); } .msg.warn { color: var(--warn); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+label.field { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-foot); font-weight: 500; color: var(--muted); }
 
-/* ---------- 底片格子 ---------- */
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.slotc { position: relative; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; min-width: 0; color: var(--fg); }
-.slotc canvas { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--sunk); }
-.slotc .no { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px var(--mono); padding: 2px 6px; border-radius: 6px; }
-.slotc b { font: 700 13px var(--mono); padding: 7px 8px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slotc small { font-size: 11px; line-height: 1.35; min-height: calc(2em * 1.35 + 8px); color: var(--muted); padding: 0 8px 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }   /* 中文名稱最多兩行，三格一樣高 */
-.slotc small.warn { color: var(--warn); font-weight: 600; }
-/* 底片庫：手機上兩欄、3:2 的樣本照片夠大，才看得出各款底片的差別；中文名稱在上，寫進相機的名稱在下 */
-.fsect { margin: 10px 0 -2px; }
-.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 16px 10px; }
+/* ---------- 相機裡的三格：分組清單，每列是樣本照片、格號、底片名稱與說明，右邊箭頭 ---------- */
+.slots { display: flex; flex-direction: column; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+.slotc { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) 14px; grid-template-rows: auto auto auto; column-gap: 14px; align-items: center;
+  border: 0; background: none; padding: 12px 16px; text-align: left; min-width: 0; color: var(--fg); }
+.slotc + .slotc::before { content: ""; position: absolute; left: 102px; right: 0; top: 0; height: .5px; background: var(--line); }   /* 分隔線從文字開始，跟 iOS 一樣 */
+.slotc canvas { grid-column: 1; grid-row: 1 / 4; width: 72px; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 8px; background: var(--sunk); }
+.slotc .no { grid-column: 2; grid-row: 1; font-size: var(--t-foot); font-weight: 600; color: var(--muted); }
+.slotc b { grid-column: 2; grid-row: 2; font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slotc small { grid-column: 2; grid-row: 3; font-size: var(--t-sub); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slotc small.warn { color: var(--warn); font-weight: 500; }
+.slotc::after { content: ""; grid-column: 3; grid-row: 1 / 4; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .6; }
+
+/* ---------- 底片庫：跟「照片」的相簿一樣，兩欄圓角縮圖，名稱和說明在下面 ---------- */
+.fsect { margin: 14px 0 -4px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 18px 12px; }
 .ftile { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 1px; min-width: 0; color: var(--fg); text-align: left; }
-.ftile canvas, .ftile .plus { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 10px; background: var(--sunk); box-sizing: border-box; margin-bottom: 6px; }
-.ftile .plus { display: grid; place-items: center; font-size: 28px; font-weight: 300; color: var(--muted); border: 1.5px dashed var(--line); background: none; }
-.ftile b { font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }   /* 在空格換行：「富士 Classic Chrome」/「風格」，不會剩一個「格」 */
-.ftile small { font: 600 11px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ftile canvas, .ftile .plus { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; background: var(--sunk); border-radius: 10px; margin-bottom: 7px; }
+.ftile .plus { display: grid; place-items: center; font-size: 30px; font-weight: 300; color: var(--tint); background: var(--fill); }
+.ftile b { font-size: var(--t-sub); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ftile small { font-size: var(--t-foot); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ftile small:empty { display: none; }
-.ftile em { position: absolute; right: 6px; top: 6px; font: 700 11px var(--mono); font-style: normal; background: var(--accent); color: var(--accent-ink); padding: 2px 6px; border-radius: 6px; }
-.ftile[aria-pressed="true"] canvas { outline: 2.5px solid var(--accent); outline-offset: 2px; }
-.fadd:only-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 1.5px dashed var(--line); border-radius: 10px; color: var(--muted); }   /* 還沒有自訂底片：一條橫的按鈕就好，不佔一整格 */
-.fadd:only-child .plus { width: auto; aspect-ratio: auto; border: 0; margin: 0; font-size: 20px; }
-.fadd:only-child b { font-weight: 600; }
-.bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.ftile em { position: absolute; left: 7px; top: 7px; font-size: 12px; font-weight: 700; font-style: normal; background: var(--accent); color: var(--accent-ink); padding: 3px 8px; border-radius: 999px; }
+.ftile[aria-pressed="true"] canvas { outline: 3px solid var(--tint); outline-offset: 2px; }
+.fadd:only-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: var(--radius); background: var(--panel); color: var(--tint); }   /* 還沒有自訂底片：一列「新增」 */
+.fadd:only-child .plus { width: auto; aspect-ratio: auto; background: none; margin: 0; font-size: 22px; line-height: 1; }
+.fadd:only-child b { font-size: var(--t-body); font-weight: 400; color: var(--tint); }
+.bar { height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tint); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
 
-/* ---------- 滑桿：名稱與數值在上、細軌道從 0 往兩側填色（參考 Photomator） ---------- */
-.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 3px; line-height: 18px; }   /* 名稱與數值一行，軌道拉滿整個寬度 */
-.slider label { grid-column: 1; grid-row: 1; font-size: 13px; white-space: nowrap; }
+/* ---------- 滑桿：名稱與數值在上，軌道從 0 往兩側填色 ---------- */
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 4px; line-height: 20px; }
+.slider label { grid-column: 1; grid-row: 1; font-size: var(--t-sub); white-space: nowrap; }
 .slider input { grid-column: 1 / -1; grid-row: 2; }
-.slider output { grid-column: 2; grid-row: 1; font: 600 12px var(--mono); color: var(--muted); text-align: right; }
-.slider output.changed { color: var(--fg); }
-input[type="range"] { --lo: 50%; --hi: 50%; width: 100%; height: 22px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
-input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--line) var(--lo), var(--fg) var(--lo), var(--fg) var(--hi), var(--line) var(--hi)); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--line) var(--lo), var(--fg) var(--lo), var(--fg) var(--hi), var(--line) var(--hi)); }
-input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
-input[type="range"]:disabled { opacity: .4; }
-.adj-group + .adj-group { border-top: 1px solid var(--line); }
-.adj-head { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.slider output { grid-column: 2; grid-row: 1; font-size: var(--t-sub); color: var(--muted); text-align: right; }
+.slider output.changed { color: var(--tint); }
+input[type="range"] { --lo: 50%; --hi: 50%; width: 100%; height: 32px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--fill-2) var(--lo), var(--tint) var(--lo), var(--tint) var(--hi), var(--fill-2) var(--hi)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: #fff; border: 0;
+  box-shadow: 0 .5px 4px rgba(0, 0, 0, .12), 0 6px 13px rgba(0, 0, 0, .12); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--fill-2) var(--lo), var(--tint) var(--lo), var(--tint) var(--hi), var(--fill-2) var(--hi)); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 .5px 4px rgba(0, 0, 0, .12), 0 6px 13px rgba(0, 0, 0, .12); }
+input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+.adj-group + .adj-group { border-top: .5px solid var(--line); }
+.adj-head { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t-sub); font-weight: 600; color: var(--fg); cursor: pointer; }
 .adj-head .t { flex: 1; }
-.adj-head .t em { font-style: normal; color: var(--accent); margin-left: 6px; }
-.adj-head button { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; padding: 4px 0; }
-.adj-head svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform .15s; }
+.adj-head .t em { font-style: normal; font-weight: 500; color: var(--tint); margin-left: 6px; }
+.adj-head button { border: 0; background: none; color: var(--tint); font-size: 15px; padding: 4px 0; }
+.adj-head svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; color: var(--muted); }
 .adj-group.closed .adj-head svg { transform: rotate(-90deg); }
 .adj-group.closed .slider { display: none; }
-.adj-group:not(.closed) { padding-bottom: 6px; }
+.adj-group:not(.closed) { padding-bottom: 8px; }
 
-/* ---------- 編輯畫面：深色、照片在上、濾鏡縮圖列、調整分頁（參考 Photomator） ---------- */
-.sheet.editor { --bg: #0b0c0d; --panel: #17191a; --sunk: #232628; --fg: #f2f4f5; --muted: #8e979b; --line: #3a3f42;
-  --accent: #f0a35e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; color: var(--fg); }
+/* ---------- 編輯畫面：跟「照片」的編輯模式一樣，永遠是黑底，選中的東西是黃色 ---------- */
+.sheet.editor { --tint: #ffd60a; --accent: #ffd60a; --accent-ink: #000000; color: var(--fg); }   /* 跟「照片」的編輯模式一樣是黃色 */
 #fe { z-index: 45; }   /* 從照片「存成新底片」時，編輯器要蓋在照片上面 */
 .stage { position: relative; margin: 0 -16px; background: #000; display: flex; justify-content: center; align-items: center; min-height: 200px;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .stage:first-child { margin-top: -14px; }
 .sheet.editor .stage { position: sticky; top: -14px; z-index: 3; }   /* 往下捲去調其他拉桿時，照片固定在上方 */
 .stage { padding: 14px 16px; }
-.stage canvas { display: block; max-width: 100%; max-height: 45vh; width: auto; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 24px rgba(0,0,0,.5); }
-.cmpbtn { position: absolute; right: 24px; bottom: 22px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.cmpbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.stage canvas { display: block; max-width: 100%; max-height: 45vh; width: auto; height: auto; }
+.cmpbtn { position: absolute; right: 26px; bottom: 24px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--shade); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  color: #fff; display: grid; place-items: center; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cmpbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .cmpbtn svg .fill { fill: currentColor; stroke: none; }
 /* 照片的框一開始就是原圖比例：先放模糊的小預覽＋轉圈，原圖到了直接換上，大小不變 */
-.frame { --ar: 1.497; position: relative; aspect-ratio: var(--ar); width: min(100%, calc(45vh * var(--ar))); overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 24px rgba(0,0,0,.5); background: #111; }
-.frame canvas { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; box-shadow: none; transition: filter .25s ease; }
+.frame { --ar: 1.497; position: relative; aspect-ratio: var(--ar); width: min(100%, calc(45vh * var(--ar))); overflow: hidden; background: var(--sunk); }
+.frame canvas { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; transition: filter .25s ease; }
 .stage.loading .frame canvas { filter: blur(8px) brightness(.85); }
-.spin { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+.spin { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2.5px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.stage small { position: absolute; left: 24px; top: 22px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 6px; }
-.modebar { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 10px; }
-.modebar button { border: 0; background: transparent; color: var(--muted); padding: 7px; border-radius: 7px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.modebar button[aria-pressed="true"] { background: var(--panel); color: var(--fg); }
-.modebar svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
-.presets { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+.stage small { position: absolute; left: 26px; top: 24px; background: var(--shade); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.modebar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
+.modebar button { border: 0; background: transparent; color: var(--fg); padding: 7px; border-radius: 7px; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.modebar button[aria-pressed="true"] { background: var(--seg-on); font-weight: 600; }
+.modebar svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.presets { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .presets::-webkit-scrollbar { display: none; }
-.preset { flex: none; width: 56px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--muted); font: 600 11px var(--sans); }
-.preset canvas { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; background: var(--sunk); }
-.preset span { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.preset[aria-pressed="true"] { color: var(--fg); }
-.preset[aria-pressed="true"] canvas { border-color: var(--accent); }
-.preset.shot span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-right: 3px; vertical-align: middle; }   /* 拍攝時用的底片 */
+.preset { flex: none; width: 70px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; }
+.preset canvas { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; background: var(--sunk); outline: 2px solid transparent; outline-offset: 2px; }
+.preset span { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset[aria-pressed="true"] { color: var(--tint); }
+.preset[aria-pressed="true"] canvas { outline-color: var(--tint); }
+.preset.shot span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-right: 4px; vertical-align: middle; }   /* 拍攝時用的底片 */
 
-/* ---------- 相簿 ---------- */
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.tile { position: relative; aspect-ratio: 1; background: var(--sunk); border: 0; padding: 0; border-radius: 6px; overflow: hidden; }
+/* ---------- 相簿：跟「照片」一樣滿版、細縫的方格，底片名稱以白字印在左下角 ---------- */
+.galbar { display: flex; align-items: center; gap: 8px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -16px; }
+@media (min-width: 640px) { .grid { margin: 0; border-radius: var(--radius); overflow: hidden; } }   /* 手機上滿版，寬螢幕收進內容欄 */
+.tile { position: relative; aspect-ratio: 1; background: var(--sunk); border: 0; padding: 0; border-radius: 0; overflow: hidden; }
 .tile canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tile span { position: absolute; left: 4px; bottom: 3px; right: 4px; font: 700 11px var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile .check { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); display: none; }
+.tile span { position: absolute; left: 6px; bottom: 5px; right: 6px; color: #fff; font-size: 12px; font-weight: 600; text-shadow: 0 0 4px rgba(0, 0, 0, .55), 0 1px 1px rgba(0, 0, 0, .35); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .check { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(0, 0, 0, .15); box-shadow: 0 0 3px rgba(0, 0, 0, .3); display: none; }
 body.selecting .tile .check { display: block; }
+body.selecting .tile span { right: 34px; }
 .tile[aria-pressed="true"] .check { background: var(--accent); }
-.tile[aria-pressed="true"] canvas { opacity: .7; }
-.selbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); z-index: 25; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
-body.selecting main { padding-bottom: calc(var(--tab-h) + 130px + env(safe-area-inset-bottom, 0px)); }
-.empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 14px; }
+.tile[aria-pressed="true"] .check::after { content: ""; position: absolute; left: 6.5px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }   /* 選中：藍底白勾 */
+.tile[aria-pressed="true"] canvas { opacity: .75; }
+.selbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tab-h) + var(--tab-gap) + 8px + env(safe-area-inset-bottom, 0px)); z-index: 25; margin: 0 auto; width: min(588px, calc(100% - 24px));
+  background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: .5px solid var(--glass-line); border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .12); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--fg); }
+body.selecting main { padding-bottom: calc(var(--tab-h) + 150px + env(safe-area-inset-bottom, 0px)); }
+.empty { text-align: center; color: var(--muted); padding: 32px 0; font-size: var(--t-sub); }
 
-/* ---------- 全螢幕面板 ---------- */
+/* ---------- 全螢幕面板：標題置中，左邊圓形的關閉鈕，右邊動作 ---------- */
 .sheet { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: none; flex-direction: column; }
 .sheet.on { display: flex; }
-.sheet header { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.sheet header .btn:not(.primary) { border-color: transparent; background: transparent; padding-left: 6px; padding-right: 6px; font-size: 15px; }
-.ibtn { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--fg); padding: 0; }
-.ibtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ibtn.accent { color: var(--accent); }
-.ibtn:active { opacity: .6; }
-.ibtn[data-armed] { width: auto; padding: 0 10px; border-radius: 9px; background: var(--bad); color: var(--bad-ink); font-size: 13px; font-weight: 700; }
-.asheet { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
-  padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); animation: fade-in .15s ease; }
-#v-export { --panel: #232628; --line: #3a3f42; --fg: #f2f4f5; --muted: #8e979b; --accent: #f0a35e; }   /* 跟照片編輯畫面一樣用深色 */
-.asheet-panel { display: flex; flex-direction: column; background: var(--panel); border-radius: 14px; overflow: hidden; animation: sheet-in .22s cubic-bezier(.2, .8, .2, 1); }
-.asheet-panel button { border: 0; background: none; padding: 13px 16px; text-align: center; font-size: 17px; color: var(--accent); }
-.asheet-panel button + button { border-top: 1px solid var(--line); }
-.asheet-panel small { display: block; font-size: 12px; color: var(--muted); }
-.asheet-cancel { border: 0; border-radius: 14px; background: var(--panel); padding: 14px; font-size: 17px; font-weight: 700; color: var(--fg); animation: sheet-in .22s cubic-bezier(.2, .8, .2, 1); }
+.sheet header { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 10px; min-height: 56px; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; background: var(--bg); color: var(--fg); }
+.sheet header b { min-width: 0; font-size: 17px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet header > :first-child { justify-self: start; } .sheet header > :nth-child(3) { justify-self: end; }
+.sheet header .acts { display: flex; gap: 10px; }
+.ibtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--fill); color: var(--fg); padding: 0; }
+.ibtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ibtn[data-armed] { width: auto; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--bad-fill); color: var(--bad-ink); font-size: 15px; font-weight: 600; }
+/* 動作選單：跟 iOS 的 action sheet 一樣，毛玻璃面板、藍字選項、下面一顆「取消」 */
+.asheet { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .35); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); animation: fade-in .15s ease; }
+#v-export { --panel: rgba(44, 44, 46, .82); }
+.asheet-panel { display: flex; flex-direction: column; background: var(--panel); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); border-radius: 14px; overflow: hidden; animation: sheet-in .25s cubic-bezier(.2, .9, .25, 1); }
+.asheet-panel button { border: 0; background: none; padding: 16px; text-align: center; font-size: var(--t-title3); color: var(--tint); }
+.asheet-panel button + button { border-top: .5px solid var(--line); }
+.asheet-panel small { display: block; margin-top: 2px; font-size: var(--t-foot); color: var(--muted); }
+.asheet-cancel { border: 0; border-radius: 14px; background: var(--sunk); padding: 16px; font-size: var(--t-title3); font-weight: 600; color: var(--tint); animation: sheet-in .25s cubic-bezier(.2, .9, .25, 1); }
 @keyframes fade-in { from { opacity: 0; } }
-.sheet header b { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sheet .body { flex: 1; overflow: auto; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; max-width: 620px; width: 100%; margin: 0 auto; }
+.sheet .body { flex: 1; overflow: auto; padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; max-width: 620px; width: 100%; margin: 0 auto; }
 .sheet .body > * { flex-shrink: 0; }   /* 內容超過畫面時用捲動，不要把照片和選單壓扁 */
+#out-step { font-size: var(--t-title2); font-weight: 700; }
 
-/* ---------- 分頁列 ---------- */
-nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr);
-  background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: var(--tab-h); color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
-nav.tabs a svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-nav.tabs a[aria-current="page"] { color: var(--accent); }
+/* ---------- 分頁列：懸浮在底部的毛玻璃膠囊（iOS 26） ---------- */
+nav.tabs { position: fixed; left: 50%; bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; width: min(380px, calc(100% - 32px)); height: var(--tab-h);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 999px;
+  background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: .5px solid var(--glass-line); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); }
+nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; color: var(--fg); text-decoration: none; font-size: 11px; font-weight: 600; letter-spacing: 0; }
+nav.tabs a svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+nav.tabs a[aria-current="page"] { color: var(--tint); background: var(--fill); }
 
-.gtitle { margin: 6px 4px -6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.list { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+/* ---------- 設定：圓角分組清單 ---------- */
+.gtitle { margin: 12px 16px -8px; font-size: var(--t-foot); font-weight: 400; color: var(--muted); }
+.list { margin: 0; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
 .list .li, .list dt, .list dd { margin: 0; }
-.li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 6px 14px; font-size: 15px; width: 100%; border: 0; background: none; text-align: left; }
-.li + .li { border-top: 1px solid var(--line); }
-.li dd { font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
-.li dd:empty::after { content: ""; display: inline-block; width: 64px; height: 1em; vertical-align: middle; border-radius: 4px; background: var(--sunk); }
-button.li.danger { color: var(--bad); font-weight: 600; justify-content: center; }
-.seg.sm { flex: none; padding: 3px; border-radius: 8px; }
-.seg.sm button { padding: 5px 9px; font-size: 13px; border-radius: 6px; }
-pre.log { font: 11px/1.45 var(--mono); background: var(--sunk); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; margin: 0; }
-details > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-details.fold { display: block; padding: 0 14px; }
-details.fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 46px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 6px 16px; font-size: var(--t-body); color: var(--fg); width: 100%; border: 0; background: none; text-align: left; }
+.li + .li::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--line); }
+.li dd { font-size: var(--t-body); color: var(--muted); min-width: 64px; text-align: right; }
+.li dd:empty::after { content: ""; display: inline-block; width: 64px; height: 1em; vertical-align: middle; border-radius: 6px; background: var(--fill); }
+#set-reset { width: 100%; border-radius: var(--radius); background: var(--panel); font-weight: 400; }   /* 跟「設定」App 一樣：一格白底紅字 */
+#set-reset[data-armed] { background: var(--bad-fill); color: var(--bad-ink); }
+.seg.sm button { padding: 7px 10px; }
+.li:has(.seg) { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }   /* 有分段控制的列：名稱在上、控制拉滿整列，窄螢幕不會擠成兩行 */
+.li:has(.seg) .seg { flex: 1 0 100%; overflow: visible; }
+.li:has(.seg) .seg button { flex: 1 1 0; }   /* 每一格等寬，跟 iOS 一樣 */
+pre.log { font: 11px/1.45 var(--mono); background: var(--fill); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; margin: 0; }
+details > summary { cursor: pointer; font-weight: 600; font-size: var(--t-sub); }
+details.fold { display: block; padding: 0 16px; }
+details.fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 50px; font-size: var(--t-body); font-weight: 400; color: var(--fg); }
 details.fold > summary::-webkit-details-marker { display: none; }
-details.fold > summary svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform .15s; }
+details.fold > summary svg { width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
 details.fold:not([open]) > summary svg { transform: rotate(-90deg); }
-details.fold > summary em { font-style: normal; font-weight: 500; margin-left: auto; font-size: 12px; }
-details.fold #fe-cam { padding-bottom: 10px; }
-.switch { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.switch input { width: 20px; height: 20px; }
+details.fold > summary em { font-style: normal; margin-left: auto; font-size: var(--t-sub); color: var(--muted); }
+details.fold #fe-cam { padding-bottom: 12px; }
+/* 開關：iOS 的綠色開關 */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--t-body); color: var(--fg); }
+.switch input { order: 2; -webkit-appearance: none; appearance: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 999px; background: var(--fill-2); transition: background-color .2s ease; }
+.switch input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06); transition: transform .2s ease; }
+.switch input:checked { background: var(--on); }
+.switch input:checked::after { transform: translateX(20px); }
 </style>
 </head>
 <body>
 
 
 <main>
-  <button class="st" id="status" type="button" data-state="wait" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="st-text">連線中</span></button>
+  <button class="st" id="status" type="button" data-state="wait" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="st-text">Connecting</span></button>
   <p class="st-hint" id="st-hint" role="alert" hidden></p>
   <!-- ==================== 底片 ==================== -->
   <section class="page" id="page-film">
-    <h1>底片</h1>
+    <div class="head"><h1>Film</h1></div>
     <div class="slots" id="slots"></div>
     <p class="msg" id="film-msg"></p>
-    <h2 class="fsect">我的底片</h2>
+    <h2 class="fsect">My films</h2>
     <div class="fgrid" id="lib-mine"></div>
-    <h2 class="fsect">內建底片</h2>
+    <h2 class="fsect">Built-in films</h2>
     <div class="fgrid" id="lib-builtin"></div>
   </section>
 
   <!-- ==================== 相簿 ==================== -->
   <section class="page" id="page-gallery">
-    <h1>相簿</h1>
-    <div class="row"><p class="hint grow" id="gal-info"></p><button class="btn small" id="gal-select" type="button">選取</button><button class="btn small primary" id="gal-out" type="button">全部拿出</button></div>
+    <div class="head"><h1>Gallery</h1></div>
+    <div class="galbar"><p class="hint grow" id="gal-info"></p><button class="btn small" id="gal-select" type="button">Select</button><button class="btn small primary" id="gal-out" type="button">Export all</button></div>
     <p class="msg" id="gal-msg"></p>
     <div class="grid" id="gal-grid"></div>
     <div class="card" id="gal-tidy" hidden></div>
@@ -266,22 +315,22 @@ details.fold #fe-cam { padding-bottom: 10px; }
 
   <!-- ==================== 設定 ==================== -->
   <section class="page" id="page-settings">
-    <h1>設定</h1>
-    <h2 class="gtitle">相機</h2>
+    <div class="head"><h1>Settings</h1></div>
+    <h2 class="gtitle">Camera</h2>
     <dl class="list" id="set-info"></dl>
-    <h2 class="gtitle">拍攝</h2>
+    <h2 class="gtitle">Shooting</h2>
     <div class="list">
-      <div class="li"><span>自動關機</span><div class="seg sm" id="set-apo" role="group" aria-label="自動關機"></div></div>
-      <div class="li"><span>每卷張數</span><div class="seg sm" id="set-limit" role="group" aria-label="每卷張數"></div></div>
+      <div class="li"><span>Auto power off</span><div class="seg sm" id="set-apo" role="group" aria-label="Auto power off"></div></div>
+      <div class="li"><span>Roll length</span><div class="seg sm" id="set-limit" role="group" aria-label="Roll length"></div></div>
     </div>
     <h2 class="gtitle">App</h2>
     <div class="list">
-      <div class="li"><span>外觀</span><div class="seg sm" id="set-theme" role="group" aria-label="外觀"></div></div>
+      <div class="li"><span>Appearance</span><div class="seg sm" id="set-theme" role="group" aria-label="Appearance"></div></div>
     </div>
-    <div class="list"><button class="li danger" id="set-reset" type="button">恢復相機原廠設定</button></div>
+    <button class="btn danger" id="set-reset" type="button">Reset camera to factory settings</button>
     <div class="card" id="set-dev" hidden>
-      <h2>開發者</h2>
-      <details><summary>通訊紀錄</summary><pre class="log" id="set-log" style="margin-top:8px"></pre></details>
+      <h2>Developer</h2>
+      <details><summary>Request log</summary><pre class="log" id="set-log" style="margin-top:8px"></pre></details>
     </div>
     <p class="msg" id="set-msg"></p>
     <p class="hint" id="set-version" style="text-align:center"></p>
@@ -289,86 +338,86 @@ details.fold #fe-cam { padding-bottom: 10px; }
 </main>
 
 <div class="selbar" id="gal-selbar" hidden>
-  <div class="row"><b class="grow" id="gal-selcount" style="font-size:14px"></b><button class="btn small danger" id="gal-del" type="button">刪除</button></div>
+  <div class="row"><b class="grow" id="gal-selcount" style="font-size:14px"></b><button class="btn small danger" id="gal-del" type="button">Delete</button></div>
   <div class="chips" id="gal-dates"></div>
 </div>
 
-<nav class="tabs" aria-label="分頁">
-  <a href="#film" data-tab="film"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>底片</a>
-  <a href="#gallery" data-tab="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>相簿</a>
-  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</a>
+<nav class="tabs" aria-label="Tabs">
+  <a href="#film" data-tab="film"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Film</a>
+  <a href="#gallery" data-tab="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Gallery</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
 </nav>
 
 <!-- 選底片 -->
-<div class="sheet" id="picker" role="dialog" aria-modal="true" aria-label="選底片">
-  <header><button class="btn small" id="pk-close" type="button">取消</button><b id="pk-title">選底片</b></header>
-  <div class="body"><div class="card" id="pk-fix" hidden></div><div class="fgrid" id="pk-list"></div><p class="hint">連著 Wi-Fi 時，在相機上切換 C1～C3 不會生效。</p></div>
+<div class="sheet" id="picker" role="dialog" aria-modal="true" aria-label="Choose a film">
+  <header><button class="ibtn" id="pk-close" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="pk-title">Choose a film</b></header>
+  <div class="body"><div class="card" id="pk-fix" hidden></div><div class="fgrid" id="pk-list"></div><p class="hint">While Wi-Fi is on, switching between C1 and C3 on the camera has no effect.</p></div>
 </div>
 
 <!-- 編輯底片 -->
-<div class="sheet editor" id="fe" role="dialog" aria-modal="true" aria-label="底片">
-  <header><button class="btn small" id="fe-close" type="button">關閉</button><b id="fe-title">底片</b><button class="btn small primary" id="fe-save" type="button">儲存</button></header>
+<div class="sheet editor" id="fe" role="dialog" aria-modal="true" aria-label="Film">
+  <header><button class="ibtn" id="fe-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="fe-title">Film</b><button class="btn small primary" id="fe-save" type="button">Save</button></header>
   <div class="body">
-    <div class="stage" id="fe-cmp"><canvas id="fe-canvas"></canvas><small id="fe-tag" hidden>原圖</small><button class="cmpbtn" type="button" aria-label="按住對照原圖"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 2.5v19"/><path d="M12 4h6.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12z" class="fill"/></svg></button></div>
-    <p class="msg warn" id="fe-ro" hidden>內建底片不能修改，可以複製一份。</p>
-    <div class="chips" id="fe-samples" role="group" aria-label="預覽照片"></div>
+    <div class="stage" id="fe-cmp"><canvas id="fe-canvas"></canvas><small id="fe-tag" hidden>Original</small><button class="cmpbtn" type="button" aria-label="Hold to compare with the original"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 2.5v19"/><path d="M12 4h6.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12z" class="fill"/></svg></button></div>
+    <p class="msg warn" id="fe-ro" hidden>Built-in films can't be edited. Duplicate one to make your own.</p>
+    <div class="chips" id="fe-samples" role="group" aria-label="Preview photo"></div>
     <div class="card">
-      <label class="field">名稱<input type="text" id="fe-name" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="英文或數字，最多 10 字"></label>
-      <label class="field">描述<input type="text" id="fe-label" maxlength="24" autocomplete="off"></label>
+      <label class="field">Name<input type="text" id="fe-name" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="Letters and numbers, up to 10"></label>
+      <label class="field">Description<input type="text" id="fe-label" maxlength="24" autocomplete="off"></label>
     </div>
     <div class="card">
       <div id="fe-look"></div>
-      <label class="switch"><input type="checkbox" id="fe-mono"> 黑白</label>
+      <label class="switch"><input type="checkbox" id="fe-mono"> Black and white</label>
     </div>
-    <details class="card fold"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>相機內調色<em>拍攝時套用</em></summary>
+    <details class="card fold"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>In-camera tuning<em>applied when shooting</em></summary>
       <div id="fe-cam"></div>
     </details>
     <div class="btns">
-      <button class="btn" id="fe-dup" type="button">複製</button>
-      <button class="btn danger" id="fe-del" type="button">刪除</button>
+      <button class="btn" id="fe-dup" type="button">Duplicate</button>
+      <button class="btn danger" id="fe-del" type="button">Delete</button>
     </div>
     <p class="msg" id="fe-msg"></p>
   </div>
 </div>
 
 <!-- 照片（沖洗） -->
-<div class="sheet editor" id="viewer" role="dialog" aria-modal="true" aria-label="照片">
-  <header><button class="btn small" id="v-close" type="button">關閉</button><b id="v-title"></b><button class="btn small" id="v-revert" type="button" hidden>還原</button><button class="ibtn" id="v-delete" type="button" aria-label="刪除照片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg></button><button class="ibtn accent" id="v-share" type="button" aria-label="儲存"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H5.5v9.5h13V11H17"/></svg></button></header>
+<div class="sheet editor" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+  <header><button class="ibtn" id="v-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="v-title"></b><div class="acts"><button class="btn small" id="v-revert" type="button" hidden>Revert</button><button class="ibtn" id="v-delete" type="button" aria-label="Delete photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg></button><button class="ibtn" id="v-share" type="button" aria-label="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H5.5v9.5h13V11H17"/></svg></button></div></header>
   <div class="body">
-    <div class="stage" id="v-cmp"><div class="frame" id="v-frame"><canvas id="v-canvas"></canvas></div><small id="v-tag"></small><i class="spin" id="v-ld" hidden></i><button class="cmpbtn" type="button" aria-label="按住對照原圖"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 2.5v19"/><path d="M12 4h6.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12z" class="fill"/></svg></button></div>
+    <div class="stage" id="v-cmp"><div class="frame" id="v-frame"><canvas id="v-canvas"></canvas></div><small id="v-tag"></small><i class="spin" id="v-ld" hidden></i><button class="cmpbtn" type="button" aria-label="Hold to compare with the original"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 2.5v19"/><path d="M12 4h6.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12z" class="fill"/></svg></button></div>
     <p class="msg" id="v-msg"></p>
-    <div class="modebar" id="v-modes" role="group" aria-label="編輯">
-      <button type="button" data-mode="film"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/></svg>底片</button>
-      <button type="button" data-mode="adjust"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>調整</button>
+    <div class="modebar" id="v-modes" role="group" aria-label="Edit">
+      <button type="button" data-mode="film"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/></svg>Film</button>
+      <button type="button" data-mode="adjust"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Adjust</button>
     </div>
     <div id="v-film-panel"><div class="presets" id="v-films"></div><div id="v-strength"></div></div>
     <div id="v-adjust-panel" hidden></div>
-    <div class="row" id="v-savefilm" hidden><button class="btn small" id="v-asnew" type="button">存成新底片</button><button class="btn small" id="v-overwrite" type="button"></button></div>
+    <div class="row" id="v-savefilm" hidden><button class="btn small" id="v-asnew" type="button">Save as a new film</button><button class="btn small" id="v-overwrite" type="button"></button></div>
   </div>
 </div>
 
-<div class="asheet" id="v-export" hidden>
+<div class="asheet" id="v-export" role="dialog" aria-modal="true" aria-label="Save photo" hidden>
   <div class="asheet-panel">
-    <button id="v-save-dev" type="button">儲存沖洗照片<small>套用底片與調整</small></button>
-    <button id="v-save-orig" type="button">儲存原始照片<small>相機拍出的原始檔</small></button>
+    <button id="v-save-dev" type="button">Save developed photo<small>With the film and adjustments applied</small></button>
+    <button id="v-save-orig" type="button">Save original photo<small>The file straight from the camera</small></button>
   </div>
-  <button class="asheet-cancel" id="v-export-cancel" type="button">取消</button>
+  <button class="asheet-cancel" id="v-export-cancel" type="button">Cancel</button>
 </div>
 
 <!-- 沖洗結果 -->
-<div class="sheet" id="out" role="dialog" aria-modal="true" aria-label="全部拿出">
-  <header><button class="btn small" id="out-close" type="button">關閉</button><b id="out-title">全部拿出</b></header>
+<div class="sheet" id="out" role="dialog" aria-modal="true" aria-label="Export all">
+  <header><button class="ibtn" id="out-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="out-title">Export all</b></header>
   <div class="body">
     <div class="card">
       <h2 id="out-step"></h2>
       <div class="bar" id="out-barbox"><i id="out-bar"></i></div>
       <p class="hint" id="out-info"></p>
-      <button class="btn primary" id="out-save" type="button" hidden>存到照片</button>
-      <button class="btn primary" id="out-go" type="button" hidden>前往「存到照片」頁面</button>
+      <button class="btn primary" id="out-save" type="button" hidden>Save to Photos</button>
+      <button class="btn primary" id="out-go" type="button" hidden>Open the Save to Photos page</button>
     </div>
     <div class="card" id="out-clearcard" hidden>
-      <p class="hint">連同隱藏備份一起刪除，這卷重新計算張數。</p>
-      <button class="btn danger" id="out-clear" type="button">從相機清除</button>
+      <p class="hint">This also deletes the hidden backups and starts the roll count over.</p>
+      <button class="btn danger" id="out-clear" type="button">Clear from camera</button>
       <p class="msg" id="out-msg"></p>
     </div>
   </div>
@@ -377,7 +426,7 @@ details.fold #fe-cam { padding-bottom: 10px; }
 
 <script>
 "use strict";
-const APP_VERSION = "2026.10.30a";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
+const APP_VERSION = "2026.10.30b";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
 const $ = (s, el = document) => el.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("ps135app-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -418,7 +467,7 @@ async function pump() {
 async function fetchT(url, ms, init) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
   try { return await fetch(url, Object.assign({ cache: "no-store", signal: ac.signal }, init)); }
-  catch (e) { throw new Error(e.name === "AbortError" ? "逾時" : "連不到相機"); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "Timed out" : "Can't reach the camera"); }
   finally { clearTimeout(t); }
 }
 function markOk() { conn.lastOk = Date.now(); conn.fails = 0; conn.lastErr = ""; renderStatus(); }
@@ -431,7 +480,7 @@ function cmd(n, extra, opt) {
       const r = await fetchT(url, opt.timeout || 8000);
       const text = await r.text();
       markOk();
-      if (n !== 3016) addTrace(n + (extra || "") + " → " + (n === 3015 ? "檔案清單 " + (text.match(/<File>/g) || []).length + " 筆" : text.replace(/\s+/g, " ").slice(0, 200)));
+      if (n !== 3016) addTrace(n + (extra || "") + " → " + (n === 3015 ? "file list: " + (text.match(/<File>/g) || []).length + " files" : text.replace(/\s+/g, " ").slice(0, 200)));
       return text;
     } catch (e) { markFail(e); addTrace(n + (extra || "") + " → ✗ " + e.message); throw e; }
   }, opt.pri);
@@ -490,15 +539,16 @@ const roll = { shot: null };   // 這卷已拍張數 = 隱藏 ._FILM 裡的檔�
 function renderStatus() {
   const el = $("#status"), now = Date.now();
   let state, title, warn = "";
-  if (!conn.lastOk && !conn.fails) { state = "wait"; title = "連線中"; }
+  if (!conn.lastOk && !conn.fails) { state = "wait"; title = "Connecting"; }
   else if (conn.fails >= 2 || (conn.lastOk && now - conn.lastOk > 30000 && !conn.running)) {
-    state = "down"; title = "未連線 · 重試";
-    warn = conn.lastErr === "逾時" ? "相機可能已待機，按一下相機按鍵喚醒" : "連不到相機，請確認手機已連上相機的 Wi-Fi";
-  } else if (conn.fails === 1) { state = "slow"; title = "不穩"; }
-  else { state = "ok"; title = "已連線"; }
+    state = "down"; title = "Offline · retry";
+    warn = conn.lastErr === "Timed out" ? "The camera may be asleep. Press any button on the camera to wake it." : "Can't reach the camera. Check that your phone is on the camera's Wi-Fi.";
+  } else if (conn.fails === 1) { state = "slow"; title = "Unstable"; }
+  else { state = "ok"; title = "Connected"; }
   const limit = store.get("limit", null), full = state === "ok" && roll.shot != null && limit && roll.shot >= limit;
-  if (state === "ok" && roll.shot != null) title = full ? "底片已滿" : limit ? "剩 " + (limit - roll.shot) + " 張" : "已拍 " + roll.shot + " 張";
-  el.dataset.state = state; $("#st-text").textContent = title; el.classList.toggle("full", !!full);
+  if (state === "ok" && roll.shot != null) title = full ? "Roll full" : limit ? (limit - roll.shot) + " left" : roll.shot + " shot";
+  $("#st-text").textContent = title;
+  el.dataset.state = state; el.classList.toggle("full", !!full);
   if (queue.hi.length + queue.lo.length + (conn.running ? 1 : 0)) el.dataset.busy = ""; else delete el.dataset.busy;
   conn.warn = warn;
   if (state === "down" && conn.shown !== "down") showHint(warn);   // 剛斷線時自動提示一次
@@ -530,13 +580,13 @@ $("#status").onclick = () => {   // 斷線時：顯示原因並重試；連線�
    實測依據：2026-10-19 在 V1.2.1D 上的三輪極值實驗。
    ===================================================================== */
 const PARAMS = [
-  { key: "LUM",      name: "亮度",   neutral: 0,  lo: -100, hi: 200 },
-  { key: "CONTRAST", name: "對比",   neutral: 75, lo: -50,  hi: 90 },
-  { key: "RGAIN",    name: "紅",     neutral: 0,  lo: -100, hi: 100 },
-  { key: "GGAIN",    name: "綠",     neutral: 0,  lo: -100, hi: 100 },
-  { key: "BGAIN",    name: "藍",     neutral: 0,  lo: -100, hi: 100 },
-  { key: "HUE",      name: "色相",   neutral: 0,  lo: -75,  hi: 75 },
-  { key: "SAT",      name: "飽和",   neutral: 0,  lo: -100, hi: 50 }
+  { key: "LUM",      name: "Brightness",   neutral: 0,  lo: -100, hi: 200 },
+  { key: "CONTRAST", name: "Contrast",   neutral: 75, lo: -50,  hi: 90 },
+  { key: "RGAIN",    name: "Red",     neutral: 0,  lo: -100, hi: 100 },
+  { key: "GGAIN",    name: "Green",     neutral: 0,  lo: -100, hi: 100 },
+  { key: "BGAIN",    name: "Blue",     neutral: 0,  lo: -100, hi: 100 },
+  { key: "HUE",      name: "Hue",   neutral: 0,  lo: -75,  hi: 75 },
+  { key: "SAT",      name: "Saturation",   neutral: 0,  lo: -100, hi: 50 }
 ];
 const toCam = (p, u) => Math.round(u >= 0 ? p.neutral + (u / 100) * (p.hi - p.neutral) : p.neutral + (u / 100) * (p.neutral - p.lo));
 const toUser = (p, c) => Math.max(-100, Math.min(100, Math.round(c >= p.neutral ? (c - p.neutral) / (p.hi - p.neutral) * 100 : (c - p.neutral) / (p.neutral - p.lo) * 100)));
@@ -549,34 +599,34 @@ const SLOTS = [{ no: "C1", w: 8012, r: 8013 }, { no: "C2", w: 8014, r: 8015 }, {
    內建底片的風格是依名稱做的近似，不是原生 App 的真實濾鏡。
    ===================================================================== */
 const BUILTIN_FILMS = [   // 經典底片與富士底片模擬的近似風格，共 16 款
-  { name: "STD",       label: "原色", look: {} },
-  { name: "PORTRA400", label: "柯達 Portra 400 風格", look: { temp: 18, tint: 4, con: -12, sat: -10, fade: 12, grain: 22, sh: [0, 4, 6], hi: [10, 5, -2] } },
-  { name: "EKTAR100",  label: "柯達 Ektar 100 風格", look: { temp: 5, con: 30, sat: 40, grain: 6 } },
-  { name: "GOLD200",   label: "柯達 Gold 200 風格", look: { temp: 40, tint: 8, con: 12, sat: 18, fade: 8, grain: 22, hi: [12, 6, -10] } },
-  { name: "COLORPLUS", label: "柯達 ColorPlus 200 風格", look: { temp: 35, tint: 10, con: 5, sat: 5, fade: 22, grain: 30, sh: [6, 2, 0] } },
-  { name: "E100",      label: "柯達 Ektachrome E100 風格", look: { temp: -20, con: 30, sat: 28, grain: 8, sh: [0, 2, 8] } },
-  { name: "CC",        label: "富士 Classic Chrome 風格", look: { temp: 2, con: 18, sat: -28, hl: -10, shd: -8, grain: 8, sh: [0, 2, 4] } },
-  { name: "NC",        label: "富士 Classic Neg. 風格", look: { temp: -2, tint: -4, con: 25, sat: -10, hl: -8, grain: 10, sh: [0, 6, 6], hi: [8, 4, -2] } },
-  { name: "NOSTALGIC", label: "富士 Nostalgic Neg. 風格", look: { temp: 22, tint: 4, con: 8, sat: 5, shd: 8, fade: 6, grain: 8, sh: [4, 2, 0], hi: [10, 6, 0] } },
-  { name: "ETERNA",    label: "富士 Eterna 風格", look: { temp: -4, con: -22, sat: -30, hl: -12, shd: 12, fade: 6, sh: [0, 3, 4] } },
-  { name: "VELVIA",    label: "富士 Velvia 風格", look: { temp: 2, con: 35, sat: 55, vib: 10, blk: 10, grain: 4 } },
-  { name: "PROVIA",    label: "富士 Provia 風格", look: { temp: -5, con: 18, sat: 15, grain: 5 } },
-  { name: "CS800T",    label: "CineStill 800T 風格", look: { temp: -40, tint: 6, con: 10, sat: 8, hl: -10, grain: 30, sh: [0, 4, 12], hi: [14, 4, -4] } },
-  { name: "TRIX400",   label: "柯達 Tri-X 400 風格", look: { mono: 1, con: 50, grain: 45, vig: 10 } },
-  { name: "HP5PLUS",   label: "Ilford HP5 Plus 風格", look: { mono: 1, con: 25, shd: 10, grain: 38 } },
-  { name: "ACROS",     label: "富士 Acros 風格", look: { mono: 1, con: 20, hl: -10, grain: 8 } }
+  { name: "STD",       label: "No look", look: {} },
+  { name: "PORTRA400", label: "Kodak Portra 400 look", look: { temp: 18, tint: 4, con: -12, sat: -10, fade: 12, grain: 22, sh: [0, 4, 6], hi: [10, 5, -2] } },
+  { name: "EKTAR100",  label: "Kodak Ektar 100 look", look: { temp: 5, con: 30, sat: 40, grain: 6 } },
+  { name: "GOLD200",   label: "Kodak Gold 200 look", look: { temp: 40, tint: 8, con: 12, sat: 18, fade: 8, grain: 22, hi: [12, 6, -10] } },
+  { name: "COLORPLUS", label: "Kodak ColorPlus 200 look", look: { temp: 35, tint: 10, con: 5, sat: 5, fade: 22, grain: 30, sh: [6, 2, 0] } },
+  { name: "E100",      label: "Kodak Ektachrome E100 look", look: { temp: -20, con: 30, sat: 28, grain: 8, sh: [0, 2, 8] } },
+  { name: "CC",        label: "Fujifilm Classic Chrome look", look: { temp: 2, con: 18, sat: -28, hl: -10, shd: -8, grain: 8, sh: [0, 2, 4] } },
+  { name: "NC",        label: "Fujifilm Classic Neg. look", look: { temp: -2, tint: -4, con: 25, sat: -10, hl: -8, grain: 10, sh: [0, 6, 6], hi: [8, 4, -2] } },
+  { name: "NOSTALGIC", label: "Fujifilm Nostalgic Neg. look", look: { temp: 22, tint: 4, con: 8, sat: 5, shd: 8, fade: 6, grain: 8, sh: [4, 2, 0], hi: [10, 6, 0] } },
+  { name: "ETERNA",    label: "Fujifilm Eterna look", look: { temp: -4, con: -22, sat: -30, hl: -12, shd: 12, fade: 6, sh: [0, 3, 4] } },
+  { name: "VELVIA",    label: "Fujifilm Velvia look", look: { temp: 2, con: 35, sat: 55, vib: 10, blk: 10, grain: 4 } },
+  { name: "PROVIA",    label: "Fujifilm Provia look", look: { temp: -5, con: 18, sat: 15, grain: 5 } },
+  { name: "CS800T",    label: "CineStill 800T look", look: { temp: -40, tint: 6, con: 10, sat: 8, hl: -10, grain: 30, sh: [0, 4, 12], hi: [14, 4, -4] } },
+  { name: "TRIX400",   label: "Kodak Tri-X 400 look", look: { mono: 1, con: 50, grain: 45, vig: 10 } },
+  { name: "HP5PLUS",   label: "Ilford HP5 Plus look", look: { mono: 1, con: 25, shd: 10, grain: 38 } },
+  { name: "ACROS",     label: "Fujifilm Acros look", look: { mono: 1, con: 20, hl: -10, grain: 8 } }
 ].map(f => Object.assign({ builtin: true, cam: NEUTRAL7.slice() }, f));
 // 舊版內建（前 6 個也是原廠 App 用的名稱）：不列在底片庫，但相機格子、照片和改選過的設定照樣認得
 const LEGACY_FILMS = [
-  { name: "BWHC",  label: "黑白高反差", look: { mono: 1, con: 70, grain: 30, vig: 25 } },
-  { name: "GL200", label: "暖金 200", look: { temp: 55, tint: 15, con: 15, sat: 20, fade: 10, grain: 20, hi: [14, 6, -10] } },
-  { name: "PT400", label: "柔和人像 400", look: { temp: 20, con: -15, sat: -5, fade: 20, grain: 20, sh: [4, 0, 8], hi: [10, 4, -4] } },
-  { name: "GLEXP", label: "過期暖金", look: { temp: 70, sat: -25, fade: 45, grain: 40, vig: 30, sh: [12, 0, 16] } },
-  { name: "CT100", label: "冷調正片", look: { temp: -35, con: 35, sat: 30, grain: 10 } },
-  { name: "MONO",  label: "柔和黑白", look: { mono: 1, con: -15, fade: 25, grain: 35 } },
-  { name: "PORTRA160", label: "柯達 Portra 160 風格", look: { temp: 12, con: -15, sat: -12, fade: 10, grain: 10, sh: [0, 3, 5], hi: [8, 4, 0] } },
-  { name: "ULTRAMAX",  label: "柯達 UltraMax 400 風格", look: { temp: 30, tint: 5, con: 22, sat: 25, fade: 5, grain: 32, sh: [2, 0, 4] } },
-  { name: "TMAX100",   label: "柯達 T-Max 100 風格", look: { mono: 1, con: 15, grain: 10 } }
+  { name: "BWHC",  label: "High-contrast black and white", look: { mono: 1, con: 70, grain: 30, vig: 25 } },
+  { name: "GL200", label: "Warm gold 200", look: { temp: 55, tint: 15, con: 15, sat: 20, fade: 10, grain: 20, hi: [14, 6, -10] } },
+  { name: "PT400", label: "Soft portrait 400", look: { temp: 20, con: -15, sat: -5, fade: 20, grain: 20, sh: [4, 0, 8], hi: [10, 4, -4] } },
+  { name: "GLEXP", label: "Expired warm gold", look: { temp: 70, sat: -25, fade: 45, grain: 40, vig: 30, sh: [12, 0, 16] } },
+  { name: "CT100", label: "Cool slide", look: { temp: -35, con: 35, sat: 30, grain: 10 } },
+  { name: "MONO",  label: "Soft black and white", look: { mono: 1, con: -15, fade: 25, grain: 35 } },
+  { name: "PORTRA160", label: "Kodak Portra 160 look", look: { temp: 12, con: -15, sat: -12, fade: 10, grain: 10, sh: [0, 3, 5], hi: [8, 4, 0] } },
+  { name: "ULTRAMAX",  label: "Kodak UltraMax 400 look", look: { temp: 30, tint: 5, con: 22, sat: 25, fade: 5, grain: 32, sh: [2, 0, 4] } },
+  { name: "TMAX100",   label: "Kodak T-Max 100 look", look: { mono: 1, con: 15, grain: 10 } }
 ].map(f => Object.assign({ builtin: true, cam: NEUTRAL7.slice() }, f));
 /* 自訂底片：主要存在記憶卡 /APP/films.json，手機只當快取（"lib"），換手機也看得到。
    每次儲存或刪除都新增一個版本 { name, t, label, look, cam } 或 { name, t, del: 1 }，依 t 排序；
@@ -601,7 +651,7 @@ function cardDoc(file, key, empty, merge, onSynced) {
           job.again = false;
           const r = await httpReq("/APP/" + file + "?t=" + Date.now(), {});
           let card = null;
-          if (r.status === 200) { try { card = JSON.parse(r.text); } catch (e) { addTrace(file + " 內容損毀，以手機上的資料重寫"); } }
+          if (r.status === 200) { try { card = JSON.parse(r.text); } catch (e) { addTrace(file + " is corrupted; rewriting it from the phone's copy"); } }
           else if (r.status !== 404) throw new Error("HTTP " + r.status);
           const had = card ? JSON.stringify(merge(empty(), card)) : "";
           doc.data = merge(doc.data, card); store.set(key, doc.data);
@@ -609,9 +659,9 @@ function cardDoc(file, key, empty, merge, onSynced) {
           if (text !== had) await uploadApp(file, text);
           if (!job.again) store.set(dirty, false);
         } while (job.again);
-        addTrace(file + " 已同步");
+        addTrace(file + " synced");
         onSynced(true);
-      } catch (e) { addTrace(file + " 同步失敗：" + e.message); onSynced(false); }
+      } catch (e) { addTrace(file + " sync failed: " + e.message); onSynced(false); }
       finally { doc.job = null; }
     })();
     return job.p;
@@ -623,12 +673,12 @@ async function uploadApp(name, text) {   // 實測：POST multipart（欄位 fil
   const form = new FormData(); form.append("fileupload1", new Blob([text], { type: "application/json" }), name);
   await httpReq("/APP/", { method: "POST", body: form });
   const back = await httpReq("/APP/" + name + "?t=" + Date.now(), {});
-  if (back.status !== 200 || back.text !== text) throw new Error("寫入記憶卡失敗");
+  if (back.status !== 200 || back.text !== text) throw new Error("Couldn't write to the memory card");
 }
 
 const libDoc = cardDoc("films.json", "lib", () => ({ v: 1, films: [] }), mergeLib, ok => {
   refreshFilms(); renderLibrary(); renderSlots();
-  if (!ok && store.get("libdirty", false)) say($("#film-msg"), "已存在手機，連上相機後會同步", "warn");
+  if (!ok && store.get("libdirty", false)) say($("#film-msg"), "Saved on your phone. It will sync when the camera is connected.", "warn");
 });
 let customFilms = [];
 function refreshFilms() {
@@ -671,14 +721,14 @@ const filmOfPhoto = name => { const m = /^DCIM\d{8}(.+)_\d+\.jpe?g$/i.exec(name)
 
 /* ---------- 手機端沖洗 ---------- */
 const LOOK_SLIDERS = [   // 介面值 → 內部係數
-  ["exp", "曝光", -100, 100, 1], ["con", "對比", -100, 100, .6], ["sat", "飽和度", -100, 100, .8], ["temp", "色溫", -100, 100, .6],
-  ["tint", "色調", -100, 100, .3], ["fade", "褪色", 0, 100, 1], ["grain", "顆粒", 0, 100, 1], ["vig", "暗角", 0, 100, 1],
-  ["hl", "亮部", -100, 100, 1], ["shd", "陰影", -100, 100, 1], ["blk", "黑點", -100, 100, 1], ["vib", "自然飽和度", -100, 100, 1]
+  ["exp", "Exposure", -100, 100, 1], ["con", "Contrast", -100, 100, .6], ["sat", "Saturation", -100, 100, .8], ["temp", "Temperature", -100, 100, .6],
+  ["tint", "Tint", -100, 100, .3], ["fade", "Fade", 0, 100, 1], ["grain", "Grain", 0, 100, 1], ["vig", "Vignette", 0, 100, 1],
+  ["hl", "Highlights", -100, 100, 1], ["shd", "Shadows", -100, 100, 1], ["blk", "Blacks", -100, 100, 1], ["vib", "Vibrance", -100, 100, 1]
 ];
 const ADJ_GROUPS = [   // 調整拉桿的分組（參考 Photomator 的 Light / Color）
-  { title: "光線", keys: ["exp", "con", "hl", "shd", "blk"] },
-  { title: "色彩", keys: ["sat", "vib", "temp", "tint"] },
-  { title: "效果", keys: ["fade", "grain", "vig"] }
+  { id: "light", title: "Light", keys: ["exp", "con", "hl", "shd", "blk"] },
+  { id: "color", title: "Color", keys: ["sat", "vib", "temp", "tint"] },
+  { id: "effects", title: "Effects", keys: ["fade", "grain", "vig"] }
 ];
 const isPlain = look => !look || (!look.mono && !look.sh && !look.hi && LOOK_SLIDERS.every(([k]) => !look[k]));
 function buildPipe(look, strength) {
@@ -741,10 +791,10 @@ function develop(canvas, src, look, strength, maxSide) {
 }
 async function decode(blob) {
   if (window.createImageBitmap) { try { return await createImageBitmap(blob); } catch (e) {} }
-  return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("圖片解碼失敗")); im.src = URL.createObjectURL(blob); });
+  return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("Couldn't decode the image")); im.src = URL.createObjectURL(blob); });
 }
 /* ---------- 預覽樣本：內建照片放在記憶卡 /APP/，也可以選最近在相簿看過的照片 ---------- */
-const SAMPLES = [{ id: "portrait", label: "人像" }, { id: "landscape", label: "風景" }, { id: "street", label: "街景" }];
+const SAMPLES = [{ id: "portrait", label: "Portrait" }, { id: "landscape", label: "Landscape" }, { id: "street", label: "Street" }];
 const sampleImgs = {};
 let samplePhoto = null;   // 最近在相簿看過的照片
 let sampleId = store.get("sample", "portrait"), sampleSrc = null;
@@ -762,7 +812,7 @@ async function useSample(id) {
 }
 function renderSampleChips() {
   const box = $("#fe-samples"); box.innerHTML = "";
-  SAMPLES.concat(samplePhoto ? [{ id: "photo", label: "最近看的照片" }] : []).forEach(x => {
+  SAMPLES.concat(samplePhoto ? [{ id: "photo", label: "Last viewed photo" }] : []).forEach(x => {
     const b = button(x.label, "chip", () => useSample(x.id));
     b.setAttribute("aria-pressed", String(x.id === sampleId)); box.appendChild(b);
   });
@@ -775,14 +825,21 @@ function testPattern() {   // 樣本照片載不到時的備案：膚色、天�
   for (let i = 0; i < 16; i++) { const v = Math.round(i * 17); x.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; x.fillRect(i * 30, 240, 30, 80); }
   return c;
 }
-let swatchImg = null;   // 底片縮圖固定用街景：暖色燈光、冷色天空、陰影都有，看得出色溫、對比和飽和度的差別
+// 底片縮圖固定用街景：暖色燈光、冷色天空、陰影都有，看得出色溫、對比和飽和度的差別；載不到才退回測試圖
+let swatchReady;   // 街景排在開機的相機請求之後才下載（檔尾），先給一個等待中的 Promise
+const swatchImg = new Promise(r => { swatchReady = r; }), swatchCache = new Map();
 function swatch(canvas, film) {   // 街景載入前先留空白底，不先閃一張測試圖
-  if (swatchImg) develop(canvas, swatchImg, film.look, 100, 360);
+  const key = JSON.stringify(film.look || {});   // 清單每次重畫都會叫到：同一個色調只沖一次，之後直接複製
+  swatchImg.then(img => {
+    if (!canvas.isConnected) return;
+    if (!swatchCache.has(key)) { const c = document.createElement("canvas"); develop(c, img, film.look, 100); swatchCache.set(key, c); }
+    develop(canvas, swatchCache.get(key));
+  });
 }
-function filmTile(f, onclick, badge, pressed) {   // 底片格子：樣本照片＋中文名稱，下面小字是寫進相機的名稱，右上角標出裝在哪一格
-  const b = document.createElement("button"); b.type = "button"; b.className = "ftile";
-  b.innerHTML = "<canvas></canvas><b></b><small></small>"; b.querySelector("b").textContent = f.label || f.name;
-  if (f.label) b.querySelector("small").textContent = f.name;
+function filmTile(f, onclick, badge, pressed) {   // 底片格子：樣本照片＋底片名稱，下面是說明，跟相機三格同一個順序；左上角標出裝在哪一格
+  const b = document.createElement("button"); b.type = "button"; b.className = "ftile"; b.dataset.key = f.name;
+  b.innerHTML = "<canvas></canvas><b></b><small></small>"; b.querySelector("b").textContent = f.name;
+  if (f.label) b.querySelector("small").textContent = f.label;
   if (badge) { const e = document.createElement("em"); e.textContent = badge; b.appendChild(e); }
   if (pressed != null) b.setAttribute("aria-pressed", String(pressed));
   swatch(b.querySelector("canvas"), f); b.onclick = onclick; return b;
@@ -805,15 +862,15 @@ async function readCamera() {
       camState.params[i] = v.some(isNaN) ? null : v;
     }
     camReadAt = Date.now();
-  } catch (e) { say(msg, "無法讀取相機的底片", "bad"); }
+  } catch (e) { say(msg, "Couldn't read the films on the camera", "bad"); }
   renderSlots(); renderLibrary();
 }
 function slotState(i) {   // 這一格的狀態：{ film, note, warn, fix }
   const name = camState.names ? camState.names[i] : null, film = findFilm(name), p = camState.params[i];
   if (!name) return { film: null, note: "" };
-  if (!film) return { film: null, note: "不在底片庫", warn: true, fix: ["加入底片庫", () => openEditor(null, { name: String(name).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10), label: "", look: {}, cam: p && !p.every(v => v === -255) ? PARAMS.map((q, j) => toUser(q, p[j])) : NEUTRAL7.slice() })] };
-  if (p && p.every(v => v === -255)) return { film, note: "此格已停用", warn: true, fix: ["寫入這卷底片", () => loadFilm(i, film)] };
-  if (p && camStr(film) !== p.join(":")) return { film, note: "相機設定不同", warn: true, fix: ["更新相機", () => loadFilm(i, film)] };
+  if (!film) return { film: null, note: "Not in your library", warn: true, fix: ["Add to library", () => openEditor(null, { name: String(name).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10), label: "", look: {}, cam: p && !p.every(v => v === -255) ? PARAMS.map((q, j) => toUser(q, p[j])) : NEUTRAL7.slice() })] };
+  if (p && p.every(v => v === -255)) return { film, note: "This slot is disabled", warn: true, fix: ["Load this film", () => loadFilm(i, film)] };
+  if (p && camStr(film) !== p.join(":")) return { film, note: "Camera settings differ", warn: true, fix: ["Update camera", () => loadFilm(i, film)] };
   return { film, note: film.label || "" };
 }
 function renderSlots() {
@@ -838,13 +895,13 @@ async function loadFilm(i, film) {   // 把底片裝進第 i 格：寫名稱（8
   try {
     const x = await cmd(8003);
     const names = [1, 2, 3].map(k => field(x, "FILM_FILTER_C" + k));
-    if (!names.every(Boolean)) throw new Error("無法讀取相機的底片");
+    if (!names.every(Boolean)) throw new Error("Couldn't read the films on the camera");
     names[i] = film.name;
     await cmd(8002, "&str=" + names.join(":"));
     const after = await cmd(8003);
-    if (field(after, "FILM_FILTER_C" + (i + 1)) !== film.name) throw new Error("底片名稱沒有寫入成功");
+    if (field(after, "FILM_FILTER_C" + (i + 1)) !== film.name) throw new Error("The film name wasn't written");
     await writeSlotParams(i, camStr(film));
-  } catch (e) { say(msg, SLOTS[i].no + " 更換失敗：" + e.message, "bad"); }
+  } catch (e) { say(msg, SLOTS[i].no + " couldn't be changed: " + e.message, "bad"); }
   await readCamera();
 }
 
@@ -855,12 +912,12 @@ async function writeCamFor(film) {   // 相機上裝著這卷底片的格子，�
   const bad = [];
   for (const i of slots) { try { await writeSlotParams(i, str); } catch (e) { bad.push(SLOTS[i].no); } }
   await readCamera();
-  if (bad.length) say($("#film-msg"), bad.join("、") + " 寫入相機失敗，點那一格可以重試", "bad");
+  if (bad.length) say($("#film-msg"), bad.join(", ") + " couldn't be written to the camera. Tap the slot to retry.", "bad");
 }
 
 /* ---------- 選底片 ---------- */
 function openPicker(i) {
-  $("#pk-title").textContent = SLOTS[i].no + " 的底片";
+  $("#pk-title").textContent = "Film for " + SLOTS[i].no;
   const st = slotState(i), fix = $("#pk-fix"); fix.innerHTML = ""; fix.hidden = !st.fix;
   if (st.fix) {
     const p = document.createElement("p"); p.className = "hint grow"; p.textContent = st.note;
@@ -894,10 +951,11 @@ const thumbUrl = u => u + "?custom=1&cmd=4001";
 function renderLibrary() {
   const used = f => (camState.names || []).map((n, i) => n === f.name ? SLOTS[i].no : null).filter(Boolean).join(" ");
   const mine = $("#lib-mine"), builtin = $("#lib-builtin"); mine.innerHTML = ""; builtin.innerHTML = "";
+  const looks = new Set(allFilms().map(f => JSON.stringify(f.look || {})));   // 改過的底片留下的舊色調縮圖不再用，清掉
+  for (const k of swatchCache.keys()) if (k !== "{}" && !looks.has(k)) swatchCache.delete(k);
   allFilms().forEach(f => (f.builtin ? builtin : mine).appendChild(filmTile(f, () => openEditor(f), used(f))));
-  const add = document.createElement("button"); add.type = "button"; add.className = "ftile fadd";
-  add.innerHTML = '<span class="plus" aria-hidden="true">＋</span><b>新增底片</b>';
-  add.onclick = () => openEditor(null, { name: "", label: "", look: {}, cam: NEUTRAL7.slice() });
+  const add = button("", "ftile fadd", () => openEditor(null, { name: "", label: "", look: {}, cam: NEUTRAL7.slice() }));
+  add.innerHTML = '<span class="plus" aria-hidden="true">+</span><b>New film</b>';
   mine.appendChild(add);
 }
 
@@ -919,19 +977,19 @@ function sliderRow(box, label, min, max, value, oninput, rest) {   // rest：雙
   row.ondblclick = () => { r.value = rest; r.oninput(); };
   show(); box.appendChild(row); return r;
 }
-const adjOpen = new Set(store.get("adjopen", ["光線"]));   // 展開中的分組，記在手機上
+const adjOpen = new Set(store.get("adjgroups", ["light"]));   // 展開中的分組 id，記在手機上
 function renderAdjust(box, look, onChange, ro, base) {   // 分組的調整拉桿，可收合；base：底片原本的值，look 只存與 base 不同的鍵
   base = base || {}; box.innerHTML = "";
   ADJ_GROUPS.forEach(g => {
-    const sec = document.createElement("div"); sec.className = "adj-group" + (adjOpen.has(g.title) ? "" : " closed");
+    const sec = document.createElement("div"); sec.className = "adj-group" + (adjOpen.has(g.id) ? "" : " closed");
     const head = document.createElement("div"); head.className = "adj-head";
     head.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="t"></span>';
     const t = head.querySelector(".t");
     const count = () => g.keys.filter(k => k in look && look[k] !== (base[k] || 0)).length;
-    const reset = button("重設", "", ev => { ev.stopPropagation(); g.keys.forEach(k => delete look[k]); renderAdjust(box, look, onChange, ro, base); onChange(); });
+    const reset = button("Reset", "", ev => { ev.stopPropagation(); g.keys.forEach(k => delete look[k]); renderAdjust(box, look, onChange, ro, base); onChange(); });
     const refresh = () => { const n = count(); t.innerHTML = ""; t.textContent = g.title; if (n) { const e = document.createElement("em"); e.textContent = "· " + n; t.appendChild(e); } reset.hidden = ro || !n; };
     head.appendChild(reset); sec.appendChild(head);
-    head.onclick = () => { sec.classList.toggle("closed"); sec.classList.contains("closed") ? adjOpen.delete(g.title) : adjOpen.add(g.title); store.set("adjopen", [...adjOpen]); };
+    head.onclick = () => { sec.classList.toggle("closed"); sec.classList.contains("closed") ? adjOpen.delete(g.id) : adjOpen.add(g.id); store.set("adjgroups", [...adjOpen]); };
     g.keys.forEach(k => {
       const [, label, min, max] = LOOK_SLIDERS.find(x => x[0] === k);
       const r = sliderRow(sec, label, min, max, k in look ? look[k] : base[k] || 0, v => { if (v !== (base[k] || 0)) look[k] = v; else delete look[k]; refresh(); onChange(); }, base[k] || 0);
@@ -949,7 +1007,7 @@ function feDraw() {   // 同照片：拖拉桿時畫小圖，停手後畫大圖
 function openEditor(film, draft) {
   fe.orig = film; fe.f = JSON.parse(JSON.stringify(film || draft)); fe.onSaved = null;
   const ro = !!(film && film.builtin), isNew = !film;
-  $("#fe-title").textContent = isNew ? "新增底片" : fe.f.name;
+  $("#fe-title").textContent = isNew ? "New film" : fe.f.name;
   $("#fe-ro").hidden = !ro;
   $("#fe-save").hidden = ro;
   $("#fe-del").hidden = ro || isNew;
@@ -969,22 +1027,22 @@ $("#fe-close").onclick = () => $("#fe").classList.remove("on");
 $("#fe-save").onclick = () => {
   const msg = $("#fe-msg"), name = $("#fe-name").value.trim().toUpperCase();
   if (!fe.orig) {
-    if (!NAME_RE.test(name)) { say(msg, "名稱只能用英文、數字、- 和 _，最多 10 字", "bad"); return; }
-    if (findFilm(name)) { say(msg, "已經有同名的底片", "bad"); return; }
+    if (!NAME_RE.test(name)) { say(msg, "Names can use letters, numbers, - and _, up to 10 characters", "bad"); return; }
+    if (findFilm(name)) { say(msg, "A film with this name already exists", "bad"); return; }
     fe.f.name = name;
   }
   fe.f.label = $("#fe-label").value.trim();
-  if (!addVersion({ name: fe.f.name, label: fe.f.label, look: fe.f.look, cam: fe.f.cam })) { say(msg, "手機儲存空間不足", "bad"); return; }
+  if (!addVersion({ name: fe.f.name, label: fe.f.label, look: fe.f.look, cam: fe.f.cam })) { say(msg, "Not enough storage on your phone", "bad"); return; }
   $("#fe").classList.remove("on"); renderLibrary(); renderSlots();
   writeCamFor(fe.f);
   if (fe.onSaved) fe.onSaved(findFilm(fe.f.name));
 };
 $("#fe-dup").onclick = () => {
-  openEditor(null, { name: "", label: (fe.f.label || fe.f.name) + " 複製", look: fe.f.look, cam: fe.f.cam });   // openEditor 會複製一份
+  openEditor(null, { name: "", label: (fe.f.label || fe.f.name) + " copy", look: fe.f.look, cam: fe.f.cam });   // openEditor 會複製一份
   $("#fe-name").focus();
 };
 $("#fe-del").onclick = () => {
-  if (!armed($("#fe-del"), "再按一次確認刪除")) return;
+  if (!armed($("#fe-del"), "Tap again to delete")) return;
   addVersion({ name: fe.orig.name, del: 1 });
   $("#fe").classList.remove("on"); renderLibrary(); renderSlots();
 };
@@ -994,7 +1052,7 @@ async function writeSlotParams(i, str) {   // 寫入第 i 格的相機內調色�
   if (!statusOk(w)) await cmd(SLOTS[i].w, "&par=" + str);
   const rb = await cmd(SLOTS[i].r);
   const v = PARAMS.map(p => parseInt(field(rb, p.key), 10));
-  if (v.join(":") !== str) throw new Error("相機設定沒有寫入成功");
+  if (v.join(":") !== str) throw new Error("The camera settings weren't written");
 }
 
 /* =====================================================================
@@ -1017,7 +1075,7 @@ const devDoc = cardDoc("photos.json", "choices", () => ({ v: 1, photos: {} }), m
 function setChoice(name, c) { devDoc.data.photos[name] = Object.assign({ t: stamp() }, c); devDoc.changed(); }
 const seqOf = name => { const m = /_(\d+)\.jpe?g$/i.exec(name); return m ? +m[1] : 0; };
 const stemOf = name => name.replace(/_\d+\.jpe?g$/i, "");
-const dateOf = name => { const m = /^DCIM(\d{2})(\d{2})(\d{4})/i.exec(name); return m ? m[3] + "/" + m[1] + "/" + m[2] : "其他"; };
+const dateOf = name => { const m = /^DCIM(\d{2})(\d{2})(\d{4})/i.exec(name); return m ? m[3] + "/" + m[1] + "/" + m[2] : "Other"; };
 function choiceOf(f) {
   const e = devDoc.data.photos[f.name], c = e && e.film ? e : null, shot = filmOfPhoto(f.name), films = filmsFor(f);
   const film = (c && byName(films, c.film)) || byName(films, shot) || findFilm("STD");
@@ -1025,7 +1083,7 @@ function choiceOf(f) {
   return { film: pinned || film, pin: pinned ? c.fv : null, k: c ? c.k : 100, adj: c && c.adj ? Object.assign({}, c.adj) : {}, shot, changed: !!c };
 }
 async function loadGallery() {
-  if (!gal.loaded) $("#gal-info").textContent = "載入中…";
+  if (!gal.loaded) $("#gal-info").textContent = "Loading…";
   try {
     const all = await listPhotos();
     const orig = all.filter(f => f.path.includes(ORIG)).sort((a, b) => seqOf(a.name) - seqOf(b.name));
@@ -1039,7 +1097,7 @@ async function loadGallery() {
     gal.orig = orig.reverse();
     for (const p of gal.sel) if (!gal.orig.some(f => f.path === p)) gal.sel.delete(p);
     gal.loaded = true; renderGrid(); renderTidy();
-  } catch (e) { $("#gal-info").textContent = "無法載入照片：" + e.message; }
+  } catch (e) { $("#gal-info").textContent = "Couldn't load photos: " + e.message; }
 }
 const thumbObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { thumbObserver.unobserve(en.target); loadThumb(en.target); } });
@@ -1051,19 +1109,19 @@ function thumbOf(url) {   // 相機的預覽圖（解碼後快取），失敗就
 }
 async function loadThumb(tile) {   // 縮圖也套上這張照片的底片與調整
   try { const img = await thumbOf(tile.dataset.url), c = choiceOf(tile.photo); develop(tile.querySelector("canvas"), img, lookOf(c.film, c.adj), c.k, 360); tile.classList.add("ready"); }
-  catch (e) { tile.setAttribute("aria-label", tile.getAttribute("aria-label") + "，沒有縮圖"); }
+  catch (e) { tile.setAttribute("aria-label", tile.getAttribute("aria-label") + ", no thumbnail"); }
 }
 function renderGrid() {
   const box = $("#gal-grid"); box.innerHTML = "";
-  $("#gal-info").textContent = gal.loaded && gal.orig.length ? gal.orig.length + " 張照片" : "";
+  $("#gal-info").textContent = gal.loaded && gal.orig.length ? gal.orig.length + (gal.orig.length === 1 ? " photo" : " photos") : "";
   $("#gal-out").disabled = !gal.orig.length;
-  if (gal.loaded && !gal.orig.length) box.innerHTML = '<p class="empty" style="grid-column:1/-1">還沒有照片</p>';
+  if (gal.loaded && !gal.orig.length) box.innerHTML = '<p class="empty" style="grid-column:1/-1">No photos yet</p>';
   gal.orig.forEach(f => {
-    const t = document.createElement("button"); t.type = "button"; t.className = "tile"; t.dataset.url = toUrl(f.path); t.photo = f;
+    const t = document.createElement("button"); t.type = "button"; t.className = "tile"; t.dataset.url = toUrl(f.path); t.dataset.key = f.path; t.photo = f;
     t.innerHTML = '<canvas></canvas><span></span><i class="check" aria-hidden="true"></i>';
     const c = choiceOf(f);
     t.querySelector("span").textContent = c.changed || findFilm(c.shot) ? c.film.name : c.shot || "";
-    t.setAttribute("aria-label", f.name + "，底片 " + c.film.name);
+    t.setAttribute("aria-label", f.name + ", film " + c.film.name);
     t.setAttribute("aria-pressed", String(gal.sel.has(f.path)));
     t.onclick = () => {
       if (!gal.selecting) return openViewer(f);
@@ -1079,14 +1137,14 @@ function renderGrid() {
 /* ---------- 選取與刪除 ---------- */
 function renderSelBar() {
   document.body.classList.toggle("selecting", gal.selecting);
-  $("#gal-select").textContent = gal.selecting ? "取消" : "選取";
+  $("#gal-select").textContent = gal.selecting ? "Cancel" : "Select";
   $("#gal-selbar").hidden = !gal.selecting;
   if (!gal.selecting) return;
   const n = gal.sel.size;
-  $("#gal-selcount").textContent = n ? "已選 " + n + " 張" : "點選照片";
+  $("#gal-selcount").textContent = n ? n + " selected" : "Tap photos to select them";
   $("#gal-del").disabled = !n;
   const box = $("#gal-dates"); box.innerHTML = "";
-  [["全選", () => gal.orig]].concat([...new Set(gal.orig.map(f => dateOf(f.name)))].map(d => [d, () => gal.orig.filter(f => dateOf(f.name) === d)])).forEach(([label, pick]) => {
+  [["All", () => gal.orig]].concat([...new Set(gal.orig.map(f => dateOf(f.name)))].map(d => [d, () => gal.orig.filter(f => dateOf(f.name) === d)])).forEach(([label, pick]) => {
     box.appendChild(button(label, "chip", () => { const l = pick(); const all = l.every(f => gal.sel.has(f.path)); l.forEach(f => all ? gal.sel.delete(f.path) : gal.sel.add(f.path)); renderGrid(); }));
   });
 }
@@ -1095,7 +1153,7 @@ function deletable(path) { return /^A:\\DCIM\\(Original_Film|\._FILM)\\[^\\]+\.j
 async function deleteMany(paths, msgEl) {
   let done = 0;
   for (const p of paths) {
-    say(msgEl, "刪除中 " + (++done) + "/" + paths.length);
+    say(msgEl, "Deleting " + (++done) + "/" + paths.length);
     if (!deletable(p)) continue;
     try { await cmd(4003, "&str=" + p, { timeout: 15000 }); } catch (e) {}   // 韌體：sscanf("&str=%s") → 檢查屬性 → 刪除
   }
@@ -1108,25 +1166,25 @@ async function deleteMany(paths, msgEl) {
 }
 const filesFor = origPaths => [].concat(...origPaths.map(p => gal.pairOf.get(p) ? [p, gal.pairOf.get(p).path] : [p]));
 async function confirmDelete(btn, label, paths, msgEl, after, armLabel) {
-  if (!armed(btn, armLabel || "再按一次確認刪除")) { if (label) say(msgEl, label, "warn"); return; }
+  if (!armed(btn, armLabel || "Tap again to delete")) { if (label) say(msgEl, label, "warn"); return; }
   btn.disabled = true;
   try {
     const r = await deleteMany(paths, msgEl);
-    say(msgEl, r.left.length ? "有 " + r.left.length + " 個檔案無法刪除" : "");
+    say(msgEl, r.left.length ? r.left.length + " files couldn't be deleted" : "");
     if (after) after(r);
-  } catch (e) { say(msgEl, "刪除失敗：" + e.message, "bad"); }
+  } catch (e) { say(msgEl, "Delete failed: " + e.message, "bad"); }
   btn.disabled = false; loadGallery();
 }
 $("#gal-del").onclick = () => {
   const paths = filesFor([...gal.sel]);
-  confirmDelete($("#gal-del"), "", paths, $("#gal-msg"), () => gal.sel.clear(), "刪除 " + gal.sel.size + " 張？");
+  confirmDelete($("#gal-del"), "", paths, $("#gal-msg"), () => gal.sel.clear(), "Delete " + gal.sel.size + "?");
 };
 function renderTidy() {   // ._FILM 裡沒有原檔的檔案：照片刪了，官方 App 沖洗時還是會沖出來
   const box = $("#gal-tidy"), n = gal.orphans.length; box.innerHTML = ""; box.hidden = !n;
   if (!n) return;
   const p = document.createElement("p"); p.className = "hint";
-  p.textContent = "相機裡有 " + n + " 個已刪照片的隱藏備份";
-  const b = button("清除", "btn danger", () => confirmDelete(b, "", gal.orphans.map(f => f.path), $("#gal-msg"), null, "清除 " + n + " 個？"));
+  p.textContent = "The camera has " + n + " hidden backups of deleted photos";
+  const b = button("Clear", "btn danger", () => confirmDelete(b, "", gal.orphans.map(f => f.path), $("#gal-msg"), null, "Clear " + n + "?"));
   box.append(p, b);
 }
 
@@ -1166,7 +1224,7 @@ function renderViewerFilms() {   // 濾鏡縮圖列：每卷底片套在這張�
   view.films = filmsFor(view.f).map(f => view.pin && f.name === view.film.name ? view.film : f);
   view.films.forEach(f => {
     const b = document.createElement("button"); b.type = "button"; b.className = "preset"; b.title = f.label || "";
-    b.innerHTML = "<canvas></canvas><span></span>"; b.querySelector("span").textContent = f.name === "STD" ? "原色" : f.name;
+    b.innerHTML = "<canvas></canvas><span></span>"; b.querySelector("span").textContent = f.name;
     if (f.name.toUpperCase() === String(filmOfPhoto(view.f.name)).toUpperCase()) b.classList.add("shot");
     b.setAttribute("aria-pressed", String(f === view.film));
     b.onclick = () => {
@@ -1185,7 +1243,7 @@ function drawThumbs() {
 }
 function renderStrength() {
   const box = $("#v-strength"); box.innerHTML = ""; box.hidden = isPlain(view.film.look);
-  sliderRow(box, "強度", 0, 100, view.k, v => { view.k = v; vSave(); vDrawSoon(); }, 100);
+  sliderRow(box, "Strength", 0, 100, view.k, v => { view.k = v; vSave(); vDrawSoon(); }, 100);
 }
 function setMode(m) {
   vMode = m; store.set("vmode", m);
@@ -1198,7 +1256,7 @@ function renderAdjustPanel() { renderAdjust($("#v-adjust-panel"), view.adj, () =
 function renderSaveFilm() {   // 有調整時：存成新底片，或把調整寫回這卷底片（內建底片不能改）
   const has = Object.keys(view.adj).length > 0;
   $("#v-savefilm").hidden = !has || vMode !== "adjust";
-  $("#v-overwrite").hidden = view.film.builtin; $("#v-overwrite").textContent = "更新 " + view.film.name;
+  $("#v-overwrite").hidden = view.film.builtin; $("#v-overwrite").textContent = "Update " + view.film.name;
 }
 $("#v-asnew").onclick = () => {
   const f = view.f, look = lookOf(view.film, view.adj);
@@ -1213,23 +1271,23 @@ $("#v-asnew").onclick = () => {
 };
 $("#v-overwrite").onclick = () => {
   const btn = $("#v-overwrite"), f = view.film;
-  if (f.builtin || !armed(btn, "再按一次覆蓋 " + f.name)) return;
+  if (f.builtin || !armed(btn, "Tap again to overwrite " + f.name)) return;
   const cur = findFilm(f.name) || f;
   const v = { name: f.name, label: cur.label, look: lookOf(f, view.adj), cam: cur.cam };
-  if (!addVersion(v)) { say($("#v-msg"), "手機儲存空間不足", "bad"); return; }
+  if (!addVersion(v)) { say($("#v-msg"), "Not enough storage on your phone", "bad"); return; }
   view.film = v; view.pin = v.t; view.adj = {};
   vSave(); renderViewerFilms(); renderStrength(); renderAdjustPanel(); renderTag(); vDraw(); renderLibrary();
-  say($("#v-msg"), "已更新 " + f.name, "ok");
+  say($("#v-msg"), "Updated " + f.name, "ok");
   writeCamFor(v);
 };
 $("#v-revert").onclick = () => {   // 回到拍攝時的底片，清掉強度與調整
-  if (!armed($("#v-revert"), "確定還原")) return;
+  if (!armed($("#v-revert"), "Tap again to revert")) return;
   view.film = shotOf(view.f); view.pin = null; view.k = 100; view.adj = {};
   vSave(); renderViewerFilms(); renderStrength(); renderAdjustPanel(); renderTag(); vDraw();
 };
 function renderTag(showOriginal) {   // 照片左上角：目前的底片；改選過的話也標出拍攝時用的底片
   const shot = filmOfPhoto(view.f.name);
-  $("#v-tag").textContent = showOriginal ? "原圖" : view.film.name + (shot && shot.toUpperCase() !== view.film.name ? " · 拍攝用 " + shot : "");
+  $("#v-tag").textContent = showOriginal ? "Original" : view.film.name + (shot && shot.toUpperCase() !== view.film.name ? " · shot on " + shot : "");
 }
 function openViewer(f) {
   const c = choiceOf(f);
@@ -1246,7 +1304,7 @@ function openViewer(f) {
     .then(decode).then(img => { if (view.f !== f) return; view.src = img; view.hi = scaled(img, 1600); view.lo = scaled(img, 700); samplePhoto = img;
       const ar = img.width / img.height; $("#v-frame").style.setProperty("--ar", ar); store.set("aspect", ar);
       vDraw(); drawThumbs(); $("#v-ld").hidden = true; $("#v-cmp").classList.remove("loading"); })
-    .catch(e => { if (view.f !== f) return; $("#v-ld").hidden = true; $("#v-cmp").classList.remove("loading"); say($("#v-msg"), "原圖載入失敗：" + e.message, "bad"); });
+    .catch(e => { if (view.f !== f) return; $("#v-ld").hidden = true; $("#v-cmp").classList.remove("loading"); say($("#v-msg"), "Couldn't load the original: " + e.message, "bad"); });
   $("#viewer").classList.add("on");
 }
 const cmp = $("#v-cmp");
@@ -1265,15 +1323,15 @@ $("#v-export").onclick = ev => { if (ev.target === ev.currentTarget) closeExport
 async function exportPhoto(original) {
   const f = view.f, msg = $("#v-msg"); closeExport(); if (!f) return;
   const sv = openSaver();   // 一定要在點擊當下打開
-  if (!sv.ok) { say(msg, "瀏覽器擋掉了新分頁，請允許這個網站開新視窗", "bad"); return; }
-  sv.onSaved(() => say(msg, "已存到照片", "ok"));
+  if (!sv.ok) { say(msg, "The browser blocked the new tab. Allow this site to open new windows.", "bad"); return; }
+  sv.onSaved(() => say(msg, "Saved to Photos", "ok"));
   try {
-    say(msg, original ? "讀取原檔…" : "沖洗中…");
+    say(msg, original ? "Reading the original…" : "Developing…");
     const item = original ? { name: f.name, blob: await getBlob(toUrl(f.path), { pri: "hi", timeout: 60000 }) }
       : await developPhoto(f, view.src || await decode(await getBlob(toUrl(f.path), { pri: "hi", timeout: 60000 })));
     await sv.send([{ name: item.name, blob: item.blob }]);
-    say(msg, "在新頁面按「存到照片」→「儲存影像」");
-  } catch (e) { say(msg, "無法存到照片：" + e.message, "bad"); }
+    say(msg, "On the new page, tap Save to Photos, then Save Image.");
+  } catch (e) { say(msg, "Couldn't save to Photos: " + e.message, "bad"); }
 }
 $("#v-save-dev").onclick = () => exportPhoto(false);
 $("#v-save-orig").onclick = () => exportPhoto(true);
@@ -1282,7 +1340,7 @@ async function developPhoto(f, img) {   // 依這張照片的底片、強度與�
   develop(cv, img, lookOf(c.film, c.adj), c.k, 0);
   const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .92));
   cv.width = cv.height = 0;   // 馬上釋放大畫布，iOS 的畫布記憶體有限
-  if (!blob) throw new Error("無法輸出照片");
+  if (!blob) throw new Error("Couldn't export the photo");
   return { blob, name: f.name.replace(/\.jpe?g$/i, "") + "_" + c.film.name + (Object.keys(c.adj).length ? "_edit" : "") + ".jpg" };
 }
 
@@ -1299,11 +1357,11 @@ async function openOut() {
   if (!gal.orig.length) return;
   const run = ++out.run, list = gal.orig.slice();
   Object.assign(out, { files: [], fails: [], saved: false });
-  $("#out-title").textContent = "全部拿出 · " + list.length + " 張";
+  $("#out-title").textContent = "Export all · " + list.length;
   $("#out-save").hidden = true; $("#out-go").hidden = true; $("#out-save").className = "btn primary"; $("#out-clearcard").hidden = true; say($("#out-msg"), "");
   $("#out").classList.add("on");
   for (const [i, f] of list.entries()) {
-    outShow("沖洗中 " + (i + 1) + " / " + list.length, "請保持這個畫面開著", i / list.length * 100);
+    outShow("Developing " + (i + 1) + " / " + list.length, "Keep this screen open", i / list.length * 100);
     try {
       const img = await decode(await getBlob(toUrl(f.path), { pri: "hi", timeout: 60000 }));
       const r = await developPhoto(f, img); if (img.close) img.close();
@@ -1312,54 +1370,54 @@ async function openOut() {
     } catch (e) { if (run !== out.run) return; out.fails.push(f.name); }
   }
   const n = out.files.length;
-  outShow(n + " 張沖洗好了", out.fails.length ? out.fails.length + " 張沖洗失敗，不會被清除" : "");
-  $("#out-save").hidden = !n; $("#out-save").textContent = "存到照片（" + n + " 張）";
+  outShow(n + " developed", out.fails.length ? out.fails.length + " failed to develop and won't be cleared" : "");
+  $("#out-save").hidden = !n; $("#out-save").textContent = "Save to Photos (" + n + ")";
   $("#out-clearcard").hidden = !n; renderOutClear();
 }
 function renderOutClear() {
-  $("#out-clear").textContent = "從相機清除 " + out.files.length + " 張";
-  $("#out-clear").className = "btn " + (out.saved ? "primary" : "danger");
+  $("#out-clear").textContent = "Clear " + out.files.length + " from camera";
+  $("#out-clear").className = "btn danger";   // 清除是危險動作：存完也不當主要按鈕，按兩次才清
 }
 $("#out-save").onclick = async () => {
   const sv = openSaver();   // 一定要在點擊當下打開
-  if (!sv.ok) { outShow("瀏覽器擋掉了新分頁", "請允許這個網站開新視窗後再試"); return; }
+  if (!sv.ok) { outShow("The browser blocked the new tab", "Allow this site to open new windows, then try again."); return; }
   sv.onSaved(n => {
-    out.saved = true; outShow("已存到照片", "確認「照片」App 裡都有了，再從相機清除"); renderOutClear();
+    out.saved = true; outShow("Saved to Photos", "Check that they are all in the Photos app, then clear them from the camera."); renderOutClear();
     $("#out-go").hidden = true; $("#out-save").hidden = false;
-    $("#out-save").className = "btn"; $("#out-save").textContent = "再存一次";   // 下一步是清除，主要按鈕讓給它
+    $("#out-save").className = "btn"; $("#out-save").textContent = "Save again";   // 下一步是清除，主要按鈕讓給它
   });
   try {
     await sv.send(out.files.map(x => ({ name: x.name, blob: x.blob })));
-    outShow("在新頁面存照片", "按「存到照片」→「儲存影像」，完成後會回到這裡");
+    outShow("Save on the new page", "Tap Save to Photos, then Save Image. You'll come back here when it's done.");
     $("#out-save").hidden = true; $("#out-go").hidden = false; $("#out-go").onclick = () => sv.focus();
   }
-  catch (e) { outShow("存到照片頁面沒有回應", "請在有網路時先打開一次 " + SAVER_URL); }
+  catch (e) { outShow("The Save to Photos page didn't respond", "Open it once while you're online first: " + SAVER_URL); }
 };
 $("#gal-out").onclick = openOut;
 $("#out-close").onclick = () => { out.run++; out.files = []; $("#out").classList.remove("on"); };
 $("#out-clear").onclick = () => {
   const paths = filesFor(out.files.map(x => x.path)).concat(gal.orphans.map(f => f.path));   // 連同沒有原檔的 ._FILM 一起清
-  confirmDelete($("#out-clear"), (out.saved ? "" : "還沒確認存到照片，") + "將從相機清除 " + out.files.length + " 張", paths, $("#out-msg"),
+  confirmDelete($("#out-clear"), (out.saved ? "" : "You haven't confirmed they're in Photos. ") + "This clears " + out.files.length + " from the camera.", paths, $("#out-msg"),
     r => { if (!r.left.length) $("#out-close").onclick(); });
 };
 $("#v-delete").onclick = () => {
   const f = view.f; if (!f) return;
   confirmDelete($("#v-delete"), "", filesFor([f.path]), $("#v-msg"), r => {
     if (!r.left.length) { $("#viewer").classList.remove("on"); view.f = null; }
-  }, "刪除");
+  }, "Delete");
 };
 
 /* =====================================================================
    設定與相機資訊
    ===================================================================== */
-const APO = [{ v: 0, label: "關閉" }, { v: 1, label: "3 分" }, { v: 2, label: "5 分" }, { v: 3, label: "10 分" }];
+const APO = [{ v: 0, label: "Off" }, { v: 1, label: "3 min" }, { v: 2, label: "5 min" }, { v: 3, label: "10 min" }];
 const LIMITS = [36, 72, 99];   // 1～99 都可以；0 或 ≥100 會變成每次拍照都判定底片已滿
 const fmtBytes = v => { if (v == null) return null; const n = +v; return isNaN(n) ? v : n > 1e6 ? (n / 1073741824).toFixed(2) + " GB" : n + ""; };
 function segment(box, items, cur, onPick) {
   box.innerHTML = "";
   items.forEach(it => { const b = button(it.label, "", () => onPick(it.v)); b.setAttribute("aria-pressed", String(it.v === cur)); box.appendChild(b); });
 }
-const INFO = [["型號", 8018, valueOf], ["韌體版本", 3012, valueOf], ["剩餘空間", 3017, x => fmtBytes(valueOf(x))], ["可拍張數", 1003, valueOf]];
+const INFO = [["Model", 8018, valueOf], ["Firmware", 3012, valueOf], ["Free space", 3017, x => fmtBytes(valueOf(x))], ["Shots left", 1003, valueOf]];
 const infoCells = INFO.map(([label]) => {   // 先排好所有列，值的位置用固定大小的佔位，讀到再填入
   const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
   row.className = "li"; dt.textContent = label; row.append(dt, dd); $("#set-info").appendChild(row); return dd;
@@ -1377,15 +1435,15 @@ async function loadInfo() {   // 每次進設定頁都重讀；值在原位更�
 }
 function renderApo(cur) {
   segment($("#set-apo"), APO, cur, async v => {
-    try { const x = await cmd(3007, "&par=" + v); say($("#set-msg"), statusOk(x) ? "" : "設定失敗", statusOk(x) ? "" : "bad"); renderApo(statusOk(x) ? v : cur); }
-    catch (e) { say($("#set-msg"), "設定失敗：" + e.message, "bad"); }
+    try { const x = await cmd(3007, "&par=" + v); say($("#set-msg"), statusOk(x) ? "" : "Couldn't change the setting", statusOk(x) ? "" : "bad"); renderApo(statusOk(x) ? v : cur); }
+    catch (e) { say($("#set-msg"), "Couldn't change the setting: " + e.message, "bad"); }
   });
 }
 function renderLimit() {
   const cur = store.get("limit", null), opts = LIMITS.concat(cur > 0 && !LIMITS.includes(cur) ? [cur] : []).sort((a, b) => a - b);
-  segment($("#set-limit"), opts.map(v => ({ v, label: v + " 張" })), cur, async v => {
-    try { const x = await cmd(8004, "&par=" + v); if (statusOk(x)) store.set("limit", v); say($("#set-msg"), statusOk(x) ? "" : "設定失敗", statusOk(x) ? "" : "bad"); renderLimit(); }
-    catch (e) { say($("#set-msg"), "設定失敗：" + e.message, "bad"); }
+  segment($("#set-limit"), opts.map(v => ({ v, label: v + " exp" })), cur, async v => {
+    try { const x = await cmd(8004, "&par=" + v); if (statusOk(x)) store.set("limit", v); say($("#set-msg"), statusOk(x) ? "" : "Couldn't change the setting", statusOk(x) ? "" : "bad"); renderLimit(); }
+    catch (e) { say($("#set-msg"), "Couldn't change the setting: " + e.message, "bad"); }
   });
 }
 async function syncClock() {
@@ -1398,12 +1456,12 @@ async function syncClock() {
 function renderTheme() {
   const cur = store.get("theme", "auto");
   if (cur === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = cur;
-  segment($("#set-theme"), [{ v: "auto", label: "跟隨系統" }, { v: "light", label: "淺色" }, { v: "dark", label: "深色" }], cur, v => { store.set("theme", v); renderTheme(); });
+  segment($("#set-theme"), [{ v: "auto", label: "Auto" }, { v: "light", label: "Light" }, { v: "dark", label: "Dark" }], cur, v => { store.set("theme", v); renderTheme(); });
 }
 $("#set-reset").onclick = async () => {
-  if (!armed($("#set-reset"), "再按一次恢復原廠設定", 3000)) return;
-  try { const x = await cmd(3011); say($("#set-msg"), statusOk(x) ? "已恢復原廠設定" : "操作失敗", statusOk(x) ? "ok" : "bad"); }
-  catch (e) { say($("#set-msg"), "失敗：" + e.message, "bad"); }
+  if (!armed($("#set-reset"), "Tap again to reset", 3000)) return;
+  try { const x = await cmd(3011); say($("#set-msg"), statusOk(x) ? "Camera reset to factory settings" : "That didn't work", statusOk(x) ? "ok" : "bad"); }
+  catch (e) { say($("#set-msg"), "Failed: " + e.message, "bad"); }
 };
 
 /* ---------- 存到照片：交給 https 的轉手頁 ----------
@@ -1422,14 +1480,41 @@ function openSaver() {   // 一定要在點擊當下同步呼叫，不然 iOS �
   return {
     ok: !!w,
     async send(items, ms) {   // items：[{ name, blob }]
-      if (!w) throw new Error("無法打開存檔頁");
-      if (!ready) await new Promise((res, rej) => { wake = res; setTimeout(() => rej(new Error("存檔頁沒有回應")), ms || 20000); });
+      if (!w) throw new Error("Couldn't open the save page");
+      if (!ready) await new Promise((res, rej) => { wake = res; setTimeout(() => rej(new Error("The save page didn't respond")), ms || 20000); });
       w.postMessage({ type: "ps135-photos", files: items }, SAVER_ORIGIN);
     },
     onSaved(fn) { saved = fn; },
     focus() { if (w && !w.closed) w.focus(); return !!w && !w.closed; }
   };
 }
+
+/* ---------- 面板的焦點：打開時移到關閉鈕，關掉時還給打開它的按鈕；Esc 關掉最上層 ----------
+   iPhone 點按鈕不會讓按鈕取得焦點，所以記住最後點到的控制項，而不是 document.activeElement。 */
+let lastTap = null;
+document.addEventListener("click", ev => { lastTap = ev.target.closest("button, a, input, summary"); }, true);
+const overlays = [];   // 打開中的面板，最後一個在最上層
+function watchFocus(el, isOpen, first, close) {
+  let opener = null, box = null, open = false;
+  const layer = { close };
+  new MutationObserver(() => {
+    if (isOpen() === open) return;
+    open = !open;
+    if (open) {
+      overlays.push(layer);
+      opener = lastTap && !el.contains(lastTap) ? lastTap : null; box = opener && opener.parentElement;
+      if (!el.contains(document.activeElement)) first().focus({ preventScroll: true });   // 編輯底片會自己聚焦名稱欄
+    } else {
+      overlays.splice(overlays.indexOf(layer), 1);
+      if (!opener || !(el.contains(document.activeElement) || document.activeElement === document.body)) return;
+      const back = opener.isConnected ? opener : opener.dataset.key && box.querySelector(`[data-key="${CSS.escape(opener.dataset.key)}"]`);   // 清單已重畫：找同一個項目的新格子
+      if (back) back.focus({ preventScroll: true });
+    }
+  }).observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
+}
+document.querySelectorAll(".sheet").forEach(el => watchFocus(el, () => el.classList.contains("on"), () => el.querySelector("header button"), () => el.querySelector("header button").click()));
+watchFocus($("#v-export"), () => !$("#v-export").hidden, () => $("#v-export button"), closeExport);
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && overlays.length) overlays[overlays.length - 1].close(); });
 
 /* ---------- 一般 HTTP 請求（讀寫記憶卡 /APP/ 的檔案），一樣排進相機的請求隊伍 ---------- */
 function httpReq(url, init) {
@@ -1454,7 +1539,7 @@ function route() {
 window.addEventListener("hashchange", route);
 
 if (/[?&]dev\b/.test(location.search)) $("#set-dev").hidden = false;   // 開發者工具：app.html?dev
-$("#set-version").textContent = "App 版本 " + APP_VERSION;
+$("#set-version").textContent = "App version " + APP_VERSION;
 async function checkUpdate() {   // 卡上的 app.html 比現在跑的新：換到帶版本號的網址，避開瀏覽器的舊暫存檔
   try {
     const r = await fetchT("/app.html?t=" + Date.now(), 15000), m = /const APP_VERSION = "([^"]+)"/.exec(await r.text());
@@ -1472,7 +1557,7 @@ syncClock().catch(() => {});   // 每次打開都把相機時間對齊手機
 libDoc.sync(); devDoc.sync();
 refreshRoll(); setInterval(() => { if (!document.hidden && !queue.hi.length && !conn.running) refreshRoll(); }, 60000);
 useSample(sampleId);
-loadSample("street").then(img => { swatchImg = img || testPattern(); renderSlots(); renderLibrary(); });   // 街景載不到才退回測試圖
+loadSample("street").then(img => swatchReady(scaled(img || testPattern(), 360)));
 </script>
 </body>
 </html>

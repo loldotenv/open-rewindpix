@@ -9,6 +9,6 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
-    return hit || (await net) || new Response("離線中，這一頁還沒存在手機上", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return hit || (await net) || new Response("Offline: this page has not been saved on this phone yet", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }));
 });
