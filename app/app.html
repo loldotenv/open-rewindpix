@@ -17,17 +17,17 @@
 /* 放在相機記憶卡根目錄，用 http://192.168.1.254/app.html 開。手機連相機 Wi-Fi 時沒有網路，所以不載入任何外部資源。 */
 :root {
   --bg: #eef0f0; --panel: #ffffff; --sunk: #e3e7e7; --fg: #161a1c; --muted: #5d686b; --line: #d3d9da;
-  --accent: #c0612a; --accent-ink: #ffffff; --ok: #2d7a4c; --warn: #9a6f00; --bad: #b3261e;
+  --accent: #b4561f; --accent-ink: #ffffff; --ok: #2d7a4c; --warn: #9a6f00; --bad: #b3261e; --bad-ink: #ffffff;
   --sans: -apple-system, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
   --mono: ui-monospace, Menlo, monospace;
   --tab-h: 58px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #101314; --panel: #1a1e20; --sunk: #242a2c; --fg: #e6ebec; --muted: #98a4a7; --line: #2d3437;
-    --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; color-scheme: dark; }
+    --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; }
 }
 :root[data-theme="dark"] { --bg: #101314; --panel: #1a1e20; --sunk: #242a2c; --fg: #e6ebec; --muted: #98a4a7; --line: #2d3437;
-  --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; color-scheme: dark; }
+  --accent: #e3894e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
@@ -55,8 +55,8 @@ output, .st { font-variant-numeric: tabular-nums; }
 .st[data-state="down"] .dot { background: var(--bad); }
 .st[data-busy] .dot { animation: blink .8s infinite alternate; }
 .st.full { color: var(--bad); border-color: var(--bad); }
-.st[data-state="down"] { background: var(--bad); border-color: var(--bad); color: #fff; }
-.st[data-state="down"] .dot { background: #fff; }
+.st[data-state="down"] { background: var(--bad); border-color: var(--bad); color: var(--bad-ink); }
+.st[data-state="down"] .dot { background: var(--bad-ink); }
 .st-hint { position: absolute; right: 16px; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 21; max-width: 250px; margin: 0; padding: 8px 11px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; animation: fade-in .15s ease; }
 @keyframes blink { to { opacity: .25; } }
@@ -78,7 +78,7 @@ h2 { font-size: 16px; margin: 0; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
 .btn.small { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
-.btn:disabled { opacity: .45; }
+.btn:disabled { background: var(--sunk); border-color: var(--sunk); color: var(--muted); }   /* 灰底灰字：比半透明好認，主要按鈕停用時也不會像一塊淡橘色 */
 .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
@@ -97,17 +97,24 @@ label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; 
 .slotc canvas { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--sunk); }
 .slotc .no { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px var(--mono); padding: 2px 6px; border-radius: 6px; }
 .slotc b { font: 700 13px var(--mono); padding: 7px 8px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slotc small { font-size: 11px; color: var(--muted); padding: 0 8px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slotc small { font-size: 11px; line-height: 1.35; min-height: calc(2em * 1.35 + 8px); color: var(--muted); padding: 0 8px 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }   /* 中文名稱最多兩行，三格一樣高 */
 .slotc small.warn { color: var(--warn); font-weight: 600; }
-.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 8px; }
-.ftile { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--fg); text-align: left; }
-.ftile canvas, .ftile .plus { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 9px; background: var(--sunk); box-sizing: border-box; }
+/* 底片庫：手機上兩欄、3:2 的樣本照片夠大，才看得出各款底片的差別；中文名稱在上，寫進相機的名稱在下 */
+.fsect { margin: 10px 0 -2px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 16px 10px; }
+.ftile { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 1px; min-width: 0; color: var(--fg); text-align: left; }
+.ftile canvas, .ftile .plus { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 10px; background: var(--sunk); box-sizing: border-box; margin-bottom: 6px; }
 .ftile .plus { display: grid; place-items: center; font-size: 28px; font-weight: 300; color: var(--muted); border: 1.5px dashed var(--line); background: none; }
-.bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-.ftile b { font: 700 11px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ftile em { position: absolute; right: 5px; top: 5px; font: 700 10px var(--mono); font-style: normal; background: var(--accent); color: var(--accent-ink); padding: 1px 5px; border-radius: 5px; }
+.ftile b { font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }   /* 在空格換行：「富士 Classic Chrome」/「風格」，不會剩一個「格」 */
+.ftile small { font: 600 11px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ftile small:empty { display: none; }
+.ftile em { position: absolute; right: 6px; top: 6px; font: 700 11px var(--mono); font-style: normal; background: var(--accent); color: var(--accent-ink); padding: 2px 6px; border-radius: 6px; }
 .ftile[aria-pressed="true"] canvas { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.fadd:only-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 1.5px dashed var(--line); border-radius: 10px; color: var(--muted); }   /* 還沒有自訂底片：一條橫的按鈕就好，不佔一整格 */
+.fadd:only-child .plus { width: auto; aspect-ratio: auto; border: 0; margin: 0; font-size: 20px; }
+.fadd:only-child b { font-weight: 600; }
+.bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
 
 /* ---------- 滑桿：名稱與數值在上、細軌道從 0 往兩側填色（參考 Photomator） ---------- */
 .slider { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 3px; line-height: 18px; }   /* 名稱與數值一行，軌道拉滿整個寬度 */
@@ -134,7 +141,7 @@ input[type="range"]:disabled { opacity: .4; }
 
 /* ---------- 編輯畫面：深色、照片在上、濾鏡縮圖列、調整分頁（參考 Photomator） ---------- */
 .sheet.editor { --bg: #0b0c0d; --panel: #17191a; --sunk: #232628; --fg: #f2f4f5; --muted: #8e979b; --line: #3a3f42;
-  --accent: #f0a35e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; color-scheme: dark; color: var(--fg); }
+  --accent: #f0a35e; --accent-ink: #1b0f07; --ok: #5fc187; --warn: #e2b53b; --bad: #ff7b70; --bad-ink: #2a0b08; color-scheme: dark; color: var(--fg); }
 #fe { z-index: 45; }   /* 從照片「存成新底片」時，編輯器要蓋在照片上面 */
 .stage { position: relative; margin: 0 -16px; background: #000; display: flex; justify-content: center; align-items: center; min-height: 200px;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -169,7 +176,7 @@ input[type="range"]:disabled { opacity: .4; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .tile { position: relative; aspect-ratio: 1; background: var(--sunk); border: 0; padding: 0; border-radius: 6px; overflow: hidden; }
 .tile canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tile span { position: absolute; left: 4px; bottom: 3px; right: 4px; font: 700 10px var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile span { position: absolute; left: 4px; bottom: 3px; right: 4px; font: 700 11px var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .check { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); display: none; }
 body.selecting .tile .check { display: block; }
 .tile[aria-pressed="true"] .check { background: var(--accent); }
@@ -187,7 +194,7 @@ body.selecting main { padding-bottom: calc(var(--tab-h) + 130px + env(safe-area-
 .ibtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ibtn.accent { color: var(--accent); }
 .ibtn:active { opacity: .6; }
-.ibtn[data-armed] { width: auto; padding: 0 10px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 13px; font-weight: 700; }
+.ibtn[data-armed] { width: auto; padding: 0 10px; border-radius: 9px; background: var(--bad); color: var(--bad-ink); font-size: 13px; font-weight: 700; }
 .asheet { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
   padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); animation: fade-in .15s ease; }
 #v-export { --panel: #232628; --line: #3a3f42; --fg: #f2f4f5; --muted: #8e979b; --accent: #f0a35e; }   /* 跟照片編輯畫面一樣用深色 */
@@ -242,14 +249,10 @@ details.fold #fe-cam { padding-bottom: 10px; }
     <h1>底片</h1>
     <div class="slots" id="slots"></div>
     <p class="msg" id="film-msg"></p>
-    <div class="card">
-      <h2>我的底片</h2>
-      <div class="fgrid" id="lib-mine"></div>
-    </div>
-    <div class="card">
-      <h2>內建底片</h2>
-      <div class="fgrid" id="lib-builtin"></div>
-    </div>
+    <h2 class="fsect">我的底片</h2>
+    <div class="fgrid" id="lib-mine"></div>
+    <h2 class="fsect">內建底片</h2>
+    <div class="fgrid" id="lib-builtin"></div>
   </section>
 
   <!-- ==================== 相簿 ==================== -->
@@ -264,14 +267,14 @@ details.fold #fe-cam { padding-bottom: 10px; }
   <!-- ==================== 設定 ==================== -->
   <section class="page" id="page-settings">
     <h1>設定</h1>
-    <h3 class="gtitle">相機</h3>
+    <h2 class="gtitle">相機</h2>
     <dl class="list" id="set-info"></dl>
-    <h3 class="gtitle">拍攝</h3>
+    <h2 class="gtitle">拍攝</h2>
     <div class="list">
       <div class="li"><span>自動關機</span><div class="seg sm" id="set-apo" role="group" aria-label="自動關機"></div></div>
       <div class="li"><span>每卷張數</span><div class="seg sm" id="set-limit" role="group" aria-label="每卷張數"></div></div>
     </div>
-    <h3 class="gtitle">App</h3>
+    <h2 class="gtitle">App</h2>
     <div class="list">
       <div class="li"><span>外觀</span><div class="seg sm" id="set-theme" role="group" aria-label="外觀"></div></div>
     </div>
@@ -299,7 +302,7 @@ details.fold #fe-cam { padding-bottom: 10px; }
 <!-- 選底片 -->
 <div class="sheet" id="picker" role="dialog" aria-modal="true" aria-label="選底片">
   <header><button class="btn small" id="pk-close" type="button">取消</button><b id="pk-title">選底片</b></header>
-  <div class="body"><div class="card" id="pk-fix" hidden></div><div class="card"><div class="fgrid" id="pk-list"></div></div><p class="hint">連著 Wi-Fi 時，在相機上切換 C1～C3 不會生效。</p></div>
+  <div class="body"><div class="card" id="pk-fix" hidden></div><div class="fgrid" id="pk-list"></div><p class="hint">連著 Wi-Fi 時，在相機上切換 C1～C3 不會生效。</p></div>
 </div>
 
 <!-- 編輯底片 -->
@@ -374,7 +377,7 @@ details.fold #fe-cam { padding-bottom: 10px; }
 
 <script>
 "use strict";
-const APP_VERSION = "2026.10.21i";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
+const APP_VERSION = "2026.10.30a";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
 const $ = (s, el = document) => el.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("ps135app-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -773,12 +776,13 @@ function testPattern() {   // 樣本照片載不到時的備案：膚色、天�
   return c;
 }
 let swatchImg = null;   // 底片縮圖固定用街景：暖色燈光、冷色天空、陰影都有，看得出色溫、對比和飽和度的差別
-function swatch(canvas, film) {
-  develop(canvas, swatchImg || testPattern(), film.look, 100, 200);
+function swatch(canvas, film) {   // 街景載入前先留空白底，不先閃一張測試圖
+  if (swatchImg) develop(canvas, swatchImg, film.look, 100, 360);
 }
-function filmTile(f, onclick, badge, pressed) {   // 底片格子：樣本照片＋名稱，右上角標出裝在哪一格
-  const b = document.createElement("button"); b.type = "button"; b.className = "ftile"; b.title = f.label || f.name;
-  b.innerHTML = "<canvas></canvas><b></b>"; b.querySelector("b").textContent = f.name;
+function filmTile(f, onclick, badge, pressed) {   // 底片格子：樣本照片＋中文名稱，下面小字是寫進相機的名稱，右上角標出裝在哪一格
+  const b = document.createElement("button"); b.type = "button"; b.className = "ftile";
+  b.innerHTML = "<canvas></canvas><b></b><small></small>"; b.querySelector("b").textContent = f.label || f.name;
+  if (f.label) b.querySelector("small").textContent = f.name;
   if (badge) { const e = document.createElement("em"); e.textContent = badge; b.appendChild(e); }
   if (pressed != null) b.setAttribute("aria-pressed", String(pressed));
   swatch(b.querySelector("canvas"), f); b.onclick = onclick; return b;
@@ -891,8 +895,8 @@ function renderLibrary() {
   const used = f => (camState.names || []).map((n, i) => n === f.name ? SLOTS[i].no : null).filter(Boolean).join(" ");
   const mine = $("#lib-mine"), builtin = $("#lib-builtin"); mine.innerHTML = ""; builtin.innerHTML = "";
   allFilms().forEach(f => (f.builtin ? builtin : mine).appendChild(filmTile(f, () => openEditor(f), used(f))));
-  const add = document.createElement("button"); add.type = "button"; add.className = "ftile";
-  add.innerHTML = '<span class="plus" aria-hidden="true">＋</span>'; add.setAttribute("aria-label", "新增底片");
+  const add = document.createElement("button"); add.type = "button"; add.className = "ftile fadd";
+  add.innerHTML = '<span class="plus" aria-hidden="true">＋</span><b>新增底片</b>';
   add.onclick = () => openEditor(null, { name: "", label: "", look: {}, cam: NEUTRAL7.slice() });
   mine.appendChild(add);
 }
@@ -1289,7 +1293,7 @@ async function developPhoto(f, img) {   // 依這張照片的底片、強度與�
 const out = { run: 0, files: [], fails: [], saved: false };
 function outShow(step, info, pct) {
   $("#out-step").textContent = step; $("#out-info").textContent = info || "";
-  $("#out-barbox").hidden = pct == null; $("#out-bar").style.width = (pct || 0) + "%";
+  $("#out-barbox").hidden = pct == null; $("#out-bar").style.transform = "scaleX(" + (pct || 0) / 100 + ")";
 }
 async function openOut() {
   if (!gal.orig.length) return;
@@ -1468,7 +1472,7 @@ syncClock().catch(() => {});   // 每次打開都把相機時間對齊手機
 libDoc.sync(); devDoc.sync();
 refreshRoll(); setInterval(() => { if (!document.hidden && !queue.hi.length && !conn.running) refreshRoll(); }, 60000);
 useSample(sampleId);
-loadSample("street").then(img => { if (img) { swatchImg = img; renderSlots(); renderLibrary(); } });
+loadSample("street").then(img => { swatchImg = img || testPattern(); renderSlots(); renderLibrary(); });   // 街景載不到才退回測試圖
 </script>
 </body>
 </html>
