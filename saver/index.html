@@ -9,8 +9,8 @@
 /* PS135 App 的「存到照片」轉手頁。相機只有 http，iOS 只讓 https 頁面用分享選單一次存多張照片，
    所以 App 把沖好的照片用 postMessage 交給這一頁，由這一頁叫出分享選單。照片只在手機內傳遞。
    外觀跟 App 一樣照 Apple「照片」的原生樣式：SF 系統字、iOS 系統色、膠囊按鈕，深淺色跟著系統。 */
-:root { --bg: #f2f2f7; --fill: rgba(118, 118, 128, .12); --fg: #000000; --muted: #6c6c70; --accent: #0071e3; --ok: #1f7a35; --bad: #d70015; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #000000; --fill: rgba(118, 118, 128, .24); --fg: #ffffff; --muted: #98989f; --ok: #30d158; --bad: #ff453a; color-scheme: dark; } }
+:root { --bg: #f2f2f7; --fg: #000000; --muted: #6c6c70; --accent: #0071e3; --ok: #1f7a35; --bad: #d70015; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000000; --fg: #ffffff; --muted: #98989f; --ok: #30d158; --bad: #ff453a; color-scheme: dark; } }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
@@ -19,69 +19,46 @@ h1 { font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: .01em;
 p { margin: 0; }
 #msg { color: var(--muted); font-size: 15px; }
 #msg.ok { color: var(--ok); font-weight: 600; } #msg.bad { color: var(--bad); font-weight: 600; }
-#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 2px; border-radius: 12px; overflow: hidden; }
-#grid img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--fill); display: block; }
 button { border: 0; border-radius: 999px; min-height: 50px; padding: 0 20px; font-family: inherit; font-size: 17px; font-weight: 600; letter-spacing: inherit; background: var(--accent); color: #fff; transition: transform .15s ease; }
-button:active:not(:disabled) { transform: scale(.97); }
-button:disabled { background: var(--fill); color: var(--muted); }   /* 還沒收到照片：灰色，不要看起來像壞掉的按鈕 */
+button:active { transform: scale(.97); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-details { font-size: 13px; color: var(--muted); }
-pre { white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>Save to Photos</h1>
   <p id="msg">Waiting for photos from the PS135 app…</p>
-  <div id="grid"></div>
-  <button id="save" type="button" disabled>Save to Photos</button>
-  <details><summary>Diagnostics</summary><pre id="diag"></pre></details>
+  <button id="save" type="button" hidden>Save to Photos</button>
 </main>
 <script>
 "use strict";
 const APP_ORIGIN = "http://192.168.1.254";   // 只收相機上那個 App 傳來的照片
 const $ = s => document.querySelector(s);
-const log = [];
-function diag(line) { log.push(new Date().toLocaleTimeString() + "  " + line); $("#diag").textContent = log.join("\n"); }
 function say(text, cls) { $("#msg").textContent = text; $("#msg").className = cls || ""; }
 let files = [];
 
-diag("secure context: " + window.isSecureContext);
-diag("share: " + typeof navigator.share + ", canShare: " + typeof navigator.canShare);
-diag("opener: " + (window.opener ? "yes" : "no"));
-diag("standalone: " + (navigator.standalone === true));
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then(r => diag("service worker registered (" + (navigator.serviceWorker.controller ? "loaded from cache this time" : "available offline next time") + ")"), e => diag("service worker failed: " + e.message));
-} else diag("no service worker");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});   // 存一份在手機上，之後連著相機（沒有網路）也打得開
 
 window.addEventListener("message", ev => {
-  if (ev.origin !== APP_ORIGIN || !ev.data || ev.data.type !== "ps135-photos") return;
-  files = (ev.data.files || []).filter(f => f && f.blob instanceof Blob).map(f => new File([f.blob], String(f.name || "photo.jpg").replace(/[\\/]/g, "_"), { type: f.blob.type || "image/jpeg" }));
-  const total = files.reduce((n, f) => n + f.size, 0);
-  diag("received " + files.length + " photos, " + (total / 1048576).toFixed(1) + " MB");
-  const grid = $("#grid"); grid.innerHTML = "";
-  files.forEach(f => { const im = document.createElement("img"); im.alt = f.name; im.src = URL.createObjectURL(f); grid.appendChild(im); });
-  const ok = navigator.canShare ? navigator.canShare({ files }) : !!navigator.share;
-  diag("canShare(files): " + ok);
-  if (!files.length) return say("No photos received", "bad");
-  if (!ok) return say("This browser can't save photos through the share sheet", "bad");
-  say("Received " + files.length + " photos. Tap Save to Photos, then choose Save Image.");
-  $("#save").disabled = false;
+  if (ev.origin !== APP_ORIGIN || ev.data?.type !== "ps135-photos") return;
+  files = (ev.data.files || []).filter(f => f?.blob instanceof Blob).map(f => new File([f.blob], String(f.name || "photo.jpg").replace(/[\\/]/g, "_"), { type: "image/jpeg" }));
+  if (!files.length) return say("No photos came through. Go back to the PS135 app and try again.", "bad");
+  if (!(navigator.canShare ? navigator.canShare({ files }) : !!navigator.share)) return say("This browser can't save photos to Photos. Open the PS135 app in Safari and try again.", "bad");
+  say("In the menu that opens, choose Save Image.");
+  $("#save").textContent = "Save " + files.length + (files.length === 1 ? " Photo" : " Photos");
+  $("#save").hidden = false;
 });
-if (window.opener) { window.opener.postMessage({ type: "ps135-saver-ready" }, APP_ORIGIN); diag("notified the app"); }
-else say("Open this page from the PS135 app.");
+if (window.opener) window.opener.postMessage({ type: "ps135-saver-ready" }, APP_ORIGIN);
+else say("You're all set. To save photos, open the PS135 app and tap Export all.");   // 直接打開（例如第一次存到手機上）：沒有照片可存
 
 $("#save").onclick = async () => {
   try {
     await navigator.share({ files });
-    say("Done. Go back to the PS135 app. Once the photos are in the Photos app, you can clear them from the camera.", "ok"); diag("share done");
-    if (window.opener) {
-      window.opener.postMessage({ type: "ps135-saved", n: files.length }, APP_ORIGIN);
-      setTimeout(() => window.close(), 1200);   // 由 App 打開的分頁可以自己關掉，畫面回到 App；關不掉就留著這行說明
-    }
+    say("Done. Go back to the PS135 app to finish.", "ok");
+    window.opener?.postMessage({ type: "ps135-saved", n: files.length }, APP_ORIGIN);
+    setTimeout(() => window.close(), 1200);   // App 打開的分頁可以自己關掉，畫面回到 App；關不掉就留著這行說明
   } catch (e) {
-    diag("share failed: " + e.name + " " + e.message);
-    if (e.name !== "AbortError") say("Couldn't open the share sheet: " + e.message, "bad");
+    if (e.name !== "AbortError") say("Couldn't open the save menu. Tap the button to try again.", "bad");   // 按取消不算錯
   }
 };
 </script>

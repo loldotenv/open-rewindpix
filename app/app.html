@@ -39,8 +39,8 @@
     --tint: #4ca4ff; --ok: #30d158; --warn: #ff9f0a; --bad: #ff8278; --bad-ink: #ffffff; --on: #30d158;
     --glass: rgba(40, 40, 42, .72); --glass-line: rgba(255, 255, 255, .1); --seg-on: #636366; color-scheme: dark; }
 }
-/* 手動選深色；照片與底片的編輯畫面、存檔選單不管系統深淺都是深色 */
-:root[data-theme="dark"], .sheet.editor, #v-export { --bg: #000000; --panel: #1c1c1e; --sunk: #2c2c2e; --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .32);
+/* 手動選深色；照片與底片的編輯畫面、存檔選單、在編輯畫面上跳出的刪除確認不管系統深淺都是深色 */
+:root[data-theme="dark"], .sheet.editor, #v-export, #ask.dark { --bg: #000000; --panel: #1c1c1e; --sunk: #2c2c2e; --fill: rgba(118, 118, 128, .24); --fill-2: rgba(118, 118, 128, .32);
   --fg: #ffffff; --muted: #98989f; --line: rgba(84, 84, 88, .65);
   --tint: #4ca4ff; --ok: #30d158; --warn: #ff9f0a; --bad: #ff8278; --bad-ink: #ffffff; --on: #30d158;
   --glass: rgba(40, 40, 42, .72); --glass-line: rgba(255, 255, 255, .1); --seg-on: #636366; color-scheme: dark; }
@@ -68,7 +68,7 @@ output, .st, .li dd { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
 /* 可點範圍：外觀維持 iOS 的尺寸，透明的 ::after 把觸控範圍撐到至少 44×44 */
 .ibtn, .btn.small, .chip, .seg button, .modebar button, .adj-head button { position: relative; }
-.ibtn::after, .cmpbtn::after, .st::after, .btn.small::after, .chip::after, .seg button::after, .modebar button::after, .adj-head button::after {
+.ibtn::after, .cmpbtn::after, .st::after, .tbtn::after, .btn.small::after, .chip::after, .seg button::after, .modebar button::after, .adj-head button::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
 /* ---------- 頁首：大標題，右邊是連線狀態與這卷剩幾張 ---------- */
@@ -103,7 +103,7 @@ section.page.on { display: flex; }
 /* 按鈕：膠囊。一般是灰底藍字，主要動作是藍底白字，刪除是紅字 */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border: 0; border-radius: 999px; background: var(--fill); color: var(--tint); padding: 0 20px; font-size: var(--t-body); font-weight: 600; text-align: center; text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
-.btn.danger { color: var(--bad); }
+.btn.danger, .ibtn.danger, .asheet-panel button.danger { color: var(--bad); }
 .btn[data-armed] { background: var(--bad-fill); color: var(--bad-ink); }   /* 危險動作「再按一次確認」時整顆變紅 */
 .btn.small { min-height: 34px; padding: 0 14px; font-size: 15px; }
 .btn:disabled { background: var(--fill); color: var(--muted); cursor: not-allowed; opacity: .6; }
@@ -182,7 +182,7 @@ input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 .stage { padding: 14px 16px; }
 .stage canvas { display: block; max-width: 100%; max-height: 45vh; width: auto; height: auto; }
 .cmpbtn { position: absolute; right: 26px; bottom: 24px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--shade); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  color: #fff; display: grid; place-items: center; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  color: #fff; display: grid; place-items: center; padding: 0; }
 .cmpbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .cmpbtn svg .fill { fill: currentColor; stroke: none; }
 /* 照片的框一開始就是原圖比例：先放模糊的小預覽＋轉圈，原圖到了直接換上，大小不變 */
@@ -218,10 +218,17 @@ body.selecting .tile span { right: 34px; }
 .tile[aria-pressed="true"] .check { background: var(--accent); }
 .tile[aria-pressed="true"] .check::after { content: ""; position: absolute; left: 6.5px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }   /* 選中：藍底白勾 */
 .tile[aria-pressed="true"] canvas { opacity: .75; }
-.selbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tab-h) + var(--tab-gap) + 8px + env(safe-area-inset-bottom, 0px)); z-index: 25; margin: 0 auto; width: min(588px, calc(100% - 24px));
-  background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: .5px solid var(--glass-line); border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .12); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--fg); }
-body.selecting main { padding-bottom: calc(var(--tab-h) + 150px + env(safe-area-inset-bottom, 0px)); }
+/* 選取：跟「照片」一樣，分頁列換成同樣位置的工具列（全選／已選幾張／刪除），每天的標題旁邊可以整天選取 */
+.selbar b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.selbar > :first-child { justify-self: start; } .selbar > :last-child { justify-self: end; }
+body.selecting nav.tabs { display: none; }
+.tbtn { position: relative; border: 0; background: none; padding: 0; color: var(--tint); font-size: 17px; }   /* 文字按鈕 */
+.ibtn:disabled { opacity: .35; }
+.gday { position: relative; z-index: 1; grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 8px; }   /* 疊在照片上面一點，「Select」的點按範圍才不會被下一列蓋掉 */
+.gday:first-child { padding-top: 4px; }
+.gday b { font-size: var(--t-body); font-weight: 600; }
+.gday .tbtn { font-size: var(--t-sub); display: none; }
+body.selecting .gday .tbtn { display: block; }
 .empty { text-align: center; color: var(--muted); padding: 32px 0; font-size: var(--t-sub); }
 
 /* ---------- 全螢幕面板：標題置中，左邊圓形的關閉鈕，右邊動作 ---------- */
@@ -233,14 +240,14 @@ body.selecting main { padding-bottom: calc(var(--tab-h) + 150px + env(safe-area-
 .sheet header .acts { display: flex; gap: 10px; }
 .ibtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--fill); color: var(--fg); padding: 0; }
 .ibtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ibtn[data-armed] { width: auto; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--bad-fill); color: var(--bad-ink); font-size: 15px; font-weight: 600; }
 /* 動作選單：跟 iOS 的 action sheet 一樣，毛玻璃面板、藍字選項、下面一顆「取消」 */
 .asheet { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .35); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
   padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); animation: fade-in .15s ease; }
 #v-export { --panel: rgba(44, 44, 46, .82); }
 .asheet-panel { display: flex; flex-direction: column; background: var(--panel); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); border-radius: 14px; overflow: hidden; animation: sheet-in .25s cubic-bezier(.2, .9, .25, 1); }
 .asheet-panel button { border: 0; background: none; padding: 16px; text-align: center; font-size: var(--t-title3); color: var(--tint); }
-.asheet-panel button + button { border-top: .5px solid var(--line); }
+.asheet-panel > * + * { border-top: .5px solid var(--line); }
+.asheet-title { margin: 0; padding: 14px 16px; text-align: center; font-size: var(--t-foot); color: var(--muted); }
 .asheet-panel small { display: block; margin-top: 2px; font-size: var(--t-foot); color: var(--muted); }
 .asheet-cancel { border: 0; border-radius: 14px; background: var(--sunk); padding: 16px; font-size: var(--t-title3); font-weight: 600; color: var(--tint); animation: sheet-in .25s cubic-bezier(.2, .9, .25, 1); }
 @keyframes fade-in { from { opacity: 0; } }
@@ -249,9 +256,11 @@ body.selecting main { padding-bottom: calc(var(--tab-h) + 150px + env(safe-area-
 #out-step { font-size: var(--t-title2); font-weight: 700; }
 
 /* ---------- 分頁列：懸浮在底部的毛玻璃膠囊（iOS 26） ---------- */
-nav.tabs { position: fixed; left: 50%; bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; width: min(380px, calc(100% - 32px)); height: var(--tab-h);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 999px;
+nav.tabs, .selbar { position: fixed; left: 50%; bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; width: min(380px, calc(100% - 32px)); height: var(--tab-h);
+  display: grid; border-radius: 999px;
   background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: .5px solid var(--glass-line); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); }
+nav.tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; }
+.selbar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 11px 0 20px; color: var(--fg); }
 nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; color: var(--fg); text-decoration: none; font-size: 11px; font-weight: 600; letter-spacing: 0; }
 nav.tabs a svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 nav.tabs a[aria-current="page"] { color: var(--tint); background: var(--fill); }
@@ -264,8 +273,8 @@ nav.tabs a[aria-current="page"] { color: var(--tint); background: var(--fill); }
 .li + .li::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--line); }
 .li dd { font-size: var(--t-body); color: var(--muted); min-width: 64px; text-align: right; }
 .li dd:empty::after { content: ""; display: inline-block; width: 64px; height: 1em; vertical-align: middle; border-radius: 6px; background: var(--fill); }
-#set-reset { width: 100%; border-radius: var(--radius); background: var(--panel); font-weight: 400; }   /* 跟「設定」App 一樣：一格白底紅字 */
-#set-reset[data-armed] { background: var(--bad-fill); color: var(--bad-ink); }
+#set-reset { width: 100%; border-radius: var(--radius); font-weight: 400; }
+#set-reset:not([data-armed]) { background: var(--panel); }   /* 跟「設定」App 一樣：一格白底紅字；按一次後照 .btn[data-armed] 變紅 */
 .seg.sm button { padding: 7px 10px; }
 .li:has(.seg) { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }   /* 有分段控制的列：名稱在上、控制拉滿整列，窄螢幕不會擠成兩行 */
 .li:has(.seg) .seg { flex: 1 0 100%; overflow: visible; }
@@ -337,9 +346,10 @@ details.fold #fe-cam { padding-bottom: 12px; }
   </section>
 </main>
 
-<div class="selbar" id="gal-selbar" hidden>
-  <div class="row"><b class="grow" id="gal-selcount" style="font-size:14px"></b><button class="btn small danger" id="gal-del" type="button">Delete</button></div>
-  <div class="chips" id="gal-dates"></div>
+<div class="selbar" id="gal-selbar" role="toolbar" aria-label="Selection" hidden>
+  <button class="tbtn" id="gal-all" type="button">Select All</button>
+  <b id="gal-selcount"></b>
+  <button class="ibtn danger" id="gal-del" type="button" aria-label="Delete selected photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg></button>
 </div>
 
 <nav class="tabs" aria-label="Tabs">
@@ -404,6 +414,15 @@ details.fold #fe-cam { padding-bottom: 12px; }
   <button class="asheet-cancel" id="v-export-cancel" type="button">Cancel</button>
 </div>
 
+<!-- 刪除確認：跟「照片」一樣從下面跳出，說明刪了救不回來，紅色的刪除鈕和「取消」 -->
+<div class="asheet" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" hidden>
+  <div class="asheet-panel">
+    <p class="asheet-title" id="ask-title"></p>
+    <button class="danger" id="ask-ok" type="button"></button>
+  </div>
+  <button class="asheet-cancel" id="ask-cancel" type="button">Cancel</button>
+</div>
+
 <!-- 沖洗結果 -->
 <div class="sheet" id="out" role="dialog" aria-modal="true" aria-label="Export all">
   <header><button class="ibtn" id="out-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="out-title">Export all</b></header>
@@ -426,7 +445,7 @@ details.fold #fe-cam { padding-bottom: 12px; }
 
 <script>
 "use strict";
-const APP_VERSION = "2026.10.30b";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
+const APP_VERSION = "2026.12.12";   // 每次寫進記憶卡前更新；App 打開時會比對卡上的版本
 const $ = (s, el = document) => el.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("ps135app-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -445,7 +464,7 @@ function armed(btn, label, ms) {   // 危險動作要按兩次：第一次只改
    相機連線：所有請求排成一條隊伍，一次只送一個（相機的網頁伺服器很慢，
    同時送多個請求會互相卡住）。指令優先，縮圖與原圖下載排在後面。
    ===================================================================== */
-const conn = { lastOk: 0, fails: 0, lastErr: "", running: false };
+const conn = { lastOk: 0, fails: 0, timedOut: false, running: false };
 const queue = { hi: [], lo: [] };
 const trace = [];
 function addTrace(line) {
@@ -467,11 +486,11 @@ async function pump() {
 async function fetchT(url, ms, init) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
   try { return await fetch(url, Object.assign({ cache: "no-store", signal: ac.signal }, init)); }
-  catch (e) { throw new Error(e.name === "AbortError" ? "Timed out" : "Can't reach the camera"); }
+  catch (e) { const t = e.name === "AbortError"; throw Object.assign(new Error(t ? "Timed out" : "Can't reach the camera"), { timeout: t }); }
   finally { clearTimeout(t); }
 }
-function markOk() { conn.lastOk = Date.now(); conn.fails = 0; conn.lastErr = ""; renderStatus(); }
-function markFail(e) { conn.fails++; conn.lastErr = e.message; renderStatus(); }
+function markOk() { conn.lastOk = Date.now(); conn.fails = 0; conn.timedOut = false; renderStatus(); }
+function markFail(e) { conn.fails++; conn.timedOut = !!e.timeout; renderStatus(); }
 function cmd(n, extra, opt) {
   opt = opt || {};
   const url = "/?custom=1&cmd=" + n + (extra || "");
@@ -542,7 +561,7 @@ function renderStatus() {
   if (!conn.lastOk && !conn.fails) { state = "wait"; title = "Connecting"; }
   else if (conn.fails >= 2 || (conn.lastOk && now - conn.lastOk > 30000 && !conn.running)) {
     state = "down"; title = "Offline · retry";
-    warn = conn.lastErr === "Timed out" ? "The camera may be asleep. Press any button on the camera to wake it." : "Can't reach the camera. Check that your phone is on the camera's Wi-Fi.";
+    warn = conn.timedOut ? "The camera may be asleep. Press any button on the camera to wake it." : "Can't reach the camera. Check that your phone is on the camera's Wi-Fi.";
   } else if (conn.fails === 1) { state = "slow"; title = "Unstable"; }
   else { state = "ok"; title = "Connected"; }
   const limit = store.get("limit", null), full = state === "ok" && roll.shot != null && limit && roll.shot >= limit;
@@ -689,11 +708,12 @@ function refreshFilms() {
 refreshFilms();
 const allFilms = () => BUILTIN_FILMS.concat(customFilms);
 const byName = (list, name) => name ? list.find(f => f.name.toUpperCase() === String(name).toUpperCase()) || null : null;
+const isCamTime = t => /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d$/.test(t || "");   // 相機檔案清單的 TIME："YYYY/MM/DD HH:MM:SS"
 const findFilm = name => byName(allFilms(), name) || byName(LEGACY_FILMS, name);
 function filmAt(name, time) {   // 拍攝當時的版本；照片比所有版本都早（例如相機時鐘被重設過）就用最早的版本
   const vs = libDoc.data.films.filter(v => v.name.toUpperCase() === String(name || "").toUpperCase());
   if (!vs.length) return null;
-  const v = /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d$/.test(time || "") ? vs.filter(v => v.t <= time).pop() || vs.find(v => !v.del) : vs[vs.length - 1];
+  const v = isCamTime(time) ? vs.filter(v => v.t <= time).pop() || vs.find(v => !v.del) : vs[vs.length - 1];
   return v && !v.del ? v : null;
 }
 function filmsFor(f) {   // 這張照片可選的底片：拍攝用的那卷換成拍攝當時的版本，其他用最新版本
@@ -827,9 +847,9 @@ function testPattern() {   // 樣本照片載不到時的備案：膚色、天�
 }
 // 底片縮圖固定用街景：暖色燈光、冷色天空、陰影都有，看得出色溫、對比和飽和度的差別；載不到才退回測試圖
 let swatchReady;   // 街景排在開機的相機請求之後才下載（檔尾），先給一個等待中的 Promise
-const swatchImg = new Promise(r => { swatchReady = r; }), swatchCache = new Map();
+const swatchImg = new Promise(r => { swatchReady = r; }), swatchCache = new Map(), lookKey = look => JSON.stringify(look || {});
 function swatch(canvas, film) {   // 街景載入前先留空白底，不先閃一張測試圖
-  const key = JSON.stringify(film.look || {});   // 清單每次重畫都會叫到：同一個色調只沖一次，之後直接複製
+  const key = lookKey(film.look);   // 清單每次重畫都會叫到：同一個色調只沖一次，之後直接複製
   swatchImg.then(img => {
     if (!canvas.isConnected) return;
     if (!swatchCache.has(key)) { const c = document.createElement("canvas"); develop(c, img, film.look, 100); swatchCache.set(key, c); }
@@ -837,12 +857,12 @@ function swatch(canvas, film) {   // 街景載入前先留空白底，不先閃�
   });
 }
 function filmTile(f, onclick, badge, pressed) {   // 底片格子：樣本照片＋底片名稱，下面是說明，跟相機三格同一個順序；左上角標出裝在哪一格
-  const b = document.createElement("button"); b.type = "button"; b.className = "ftile"; b.dataset.key = f.name;
+  const b = button("", "ftile", onclick); b.dataset.key = f.name;
   b.innerHTML = "<canvas></canvas><b></b><small></small>"; b.querySelector("b").textContent = f.name;
   if (f.label) b.querySelector("small").textContent = f.label;
   if (badge) { const e = document.createElement("em"); e.textContent = badge; b.appendChild(e); }
   if (pressed != null) b.setAttribute("aria-pressed", String(pressed));
-  swatch(b.querySelector("canvas"), f); b.onclick = onclick; return b;
+  swatch(b.querySelector("canvas"), f); return b;
 }
 
 /* =====================================================================
@@ -951,7 +971,7 @@ const thumbUrl = u => u + "?custom=1&cmd=4001";
 function renderLibrary() {
   const used = f => (camState.names || []).map((n, i) => n === f.name ? SLOTS[i].no : null).filter(Boolean).join(" ");
   const mine = $("#lib-mine"), builtin = $("#lib-builtin"); mine.innerHTML = ""; builtin.innerHTML = "";
-  const looks = new Set(allFilms().map(f => JSON.stringify(f.look || {})));   // 改過的底片留下的舊色調縮圖不再用，清掉
+  const looks = new Set(allFilms().concat(LEGACY_FILMS).map(f => lookKey(f.look)));   // 改過的底片留下的舊色調縮圖不再用，清掉
   for (const k of swatchCache.keys()) if (k !== "{}" && !looks.has(k)) swatchCache.delete(k);
   allFilms().forEach(f => (f.builtin ? builtin : mine).appendChild(filmTile(f, () => openEditor(f), used(f))));
   const add = button("", "ftile fadd", () => openEditor(null, { name: "", label: "", look: {}, cam: NEUTRAL7.slice() }));
@@ -985,9 +1005,9 @@ function renderAdjust(box, look, onChange, ro, base) {   // 分組的調整拉�
     const head = document.createElement("div"); head.className = "adj-head";
     head.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="t"></span>';
     const t = head.querySelector(".t");
-    const count = () => g.keys.filter(k => k in look && look[k] !== (base[k] || 0)).length;
+    const changed = () => g.keys.filter(k => k in look && look[k] !== (base[k] || 0)).length;
     const reset = button("Reset", "", ev => { ev.stopPropagation(); g.keys.forEach(k => delete look[k]); renderAdjust(box, look, onChange, ro, base); onChange(); });
-    const refresh = () => { const n = count(); t.innerHTML = ""; t.textContent = g.title; if (n) { const e = document.createElement("em"); e.textContent = "· " + n; t.appendChild(e); } reset.hidden = ro || !n; };
+    const refresh = () => { const n = changed(); t.innerHTML = ""; t.textContent = g.title; if (n) { const e = document.createElement("em"); e.textContent = "· " + n; t.appendChild(e); } reset.hidden = ro || !n; };
     head.appendChild(reset); sec.appendChild(head);
     head.onclick = () => { sec.classList.toggle("closed"); sec.classList.contains("closed") ? adjOpen.delete(g.id) : adjOpen.add(g.id); store.set("adjgroups", [...adjOpen]); };
     g.keys.forEach(k => {
@@ -1075,7 +1095,8 @@ const devDoc = cardDoc("photos.json", "choices", () => ({ v: 1, photos: {} }), m
 function setChoice(name, c) { devDoc.data.photos[name] = Object.assign({ t: stamp() }, c); devDoc.changed(); }
 const seqOf = name => { const m = /_(\d+)\.jpe?g$/i.exec(name); return m ? +m[1] : 0; };
 const stemOf = name => name.replace(/_\d+\.jpe?g$/i, "");
-const dateOf = name => { const m = /^DCIM(\d{2})(\d{2})(\d{4})/i.exec(name); return m ? m[3] + "/" + m[1] + "/" + m[2] : "Other"; };
+const NO_DATE = "Other";   // 檔名看不出日期的照片放在這一段
+const dateOf = name => { const m = /^DCIM(\d{2})(\d{2})(\d{4})/i.exec(name); return m ? m[3] + "/" + m[1] + "/" + m[2] : NO_DATE; };
 function choiceOf(f) {
   const e = devDoc.data.photos[f.name], c = e && e.film ? e : null, shot = filmOfPhoto(f.name), films = filmsFor(f);
   const film = (c && byName(films, c.film)) || byName(films, shot) || findFilm("STD");
@@ -1111,27 +1132,38 @@ async function loadThumb(tile) {   // 縮圖也套上這張照片的底片與調
   try { const img = await thumbOf(tile.dataset.url), c = choiceOf(tile.photo); develop(tile.querySelector("canvas"), img, lookOf(c.film, c.adj), c.k, 360); tile.classList.add("ready"); }
   catch (e) { tile.setAttribute("aria-label", tile.getAttribute("aria-label") + ", no thumbnail"); }
 }
+const DAY_FMT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 function renderGrid() {
   const box = $("#gal-grid"); box.innerHTML = "";
-  $("#gal-info").textContent = gal.loaded && gal.orig.length ? gal.orig.length + (gal.orig.length === 1 ? " photo" : " photos") : "";
+  $("#gal-info").textContent = gal.loaded && gal.orig.length ? plural(gal.orig.length, "photo") : "";
   $("#gal-out").disabled = !gal.orig.length;
   if (gal.loaded && !gal.orig.length) box.innerHTML = '<p class="empty" style="grid-column:1/-1">No photos yet</p>';
-  gal.orig.forEach(f => {
-    const t = document.createElement("button"); t.type = "button"; t.className = "tile"; t.dataset.url = toUrl(f.path); t.dataset.key = f.path; t.photo = f;
-    t.innerHTML = '<canvas></canvas><span></span><i class="check" aria-hidden="true"></i>';
-    const c = choiceOf(f);
-    t.querySelector("span").textContent = c.changed || findFilm(c.shot) ? c.film.name : c.shot || "";
-    t.setAttribute("aria-label", f.name + ", film " + c.film.name);
-    t.setAttribute("aria-pressed", String(gal.sel.has(f.path)));
-    t.onclick = () => {
-      if (!gal.selecting) return openViewer(f);
-      gal.sel.has(f.path) ? gal.sel.delete(f.path) : gal.sel.add(f.path);
-      t.setAttribute("aria-pressed", String(gal.sel.has(f.path))); renderSelBar();
-    };
-    box.appendChild(t);
-    if (thumbObserver) thumbObserver.observe(t); else loadThumb(t);
+  const days = new Map();   // 依拍攝日期分段，保持原本的順序
+  gal.orig.forEach(f => { const d = dateOf(f.name); if (!days.has(d)) days.set(d, []); days.get(d).push(f); });
+  days.forEach((files, d) => {
+    const head = document.createElement("div"); head.className = "gday";
+    const [y, m, dd] = d.split("/").map(Number);
+    head.innerHTML = "<b></b>"; head.firstChild.textContent = dd ? DAY_FMT.format(new Date(y, m - 1, dd)) : d;
+    const pick = button("Select", "tbtn", () => toggleSel(files)); pick.files = files; head.appendChild(pick);
+    box.appendChild(head);
+    files.forEach(f => addTile(box, f));
   });
   renderSelBar();
+}
+function addTile(box, f) {
+  const t = button("", "tile", () => {
+    if (!gal.selecting) return openViewer(f);
+    gal.sel.has(f.path) ? gal.sel.delete(f.path) : gal.sel.add(f.path);
+    t.setAttribute("aria-pressed", String(gal.sel.has(f.path))); renderSelBar();
+  });
+  t.dataset.url = toUrl(f.path); t.dataset.key = f.path; t.photo = f;
+  t.innerHTML = '<canvas></canvas><span></span><i class="check" aria-hidden="true"></i>';
+  const c = choiceOf(f);
+  t.querySelector("span").textContent = c.changed || findFilm(c.shot) ? c.film.name : c.shot || "";
+  t.setAttribute("aria-label", f.name + ", film " + c.film.name);
+  t.setAttribute("aria-pressed", String(gal.sel.has(f.path)));
+  box.appendChild(t);
+  if (thumbObserver) thumbObserver.observe(t); else loadThumb(t);
 }
 
 /* ---------- 選取與刪除 ---------- */
@@ -1141,14 +1173,21 @@ function renderSelBar() {
   $("#gal-selbar").hidden = !gal.selecting;
   if (!gal.selecting) return;
   const n = gal.sel.size;
-  $("#gal-selcount").textContent = n ? n + " selected" : "Tap photos to select them";
+  $("#gal-selcount").textContent = n ? n + " Selected" : "Select Items";
   $("#gal-del").disabled = !n;
-  const box = $("#gal-dates"); box.innerHTML = "";
-  [["All", () => gal.orig]].concat([...new Set(gal.orig.map(f => dateOf(f.name)))].map(d => [d, () => gal.orig.filter(f => dateOf(f.name) === d)])).forEach(([label, pick]) => {
-    box.appendChild(button(label, "chip", () => { const l = pick(); const all = l.every(f => gal.sel.has(f.path)); l.forEach(f => all ? gal.sel.delete(f.path) : gal.sel.add(f.path)); renderGrid(); }));
-  });
+  $("#gal-all").textContent = allIn(gal.orig) ? "Deselect All" : "Select All";
+  document.querySelectorAll(".gday .tbtn").forEach(b => { b.textContent = allIn(b.files) ? "Deselect" : "Select"; });
 }
-$("#gal-select").onclick = () => { gal.selecting = !gal.selecting; if (!gal.selecting) gal.sel.clear(); renderGrid(); };
+const allIn = l => l.length && l.every(f => gal.sel.has(f.path));
+const markTiles = () => document.querySelectorAll("#gal-grid .tile").forEach(t => t.setAttribute("aria-pressed", String(gal.sel.has(t.photo.path))));
+function toggleSel(files) {   // 整批選取；已經全選就整批取消
+  const all = allIn(files);
+  files.forEach(f => all ? gal.sel.delete(f.path) : gal.sel.add(f.path));
+  markTiles(); renderSelBar();
+}
+$("#gal-all").onclick = () => toggleSel(gal.orig);
+function setSelecting(on) { gal.selecting = on; gal.sel.clear(); markTiles(); renderSelBar(); }
+$("#gal-select").onclick = () => setSelecting(!gal.selecting);   // 不用重畫格子：選取的樣子都靠 body.selecting
 function deletable(path) { return /^A:\\DCIM\\(Original_Film|\._FILM)\\[^\\]+\.jpe?g$/i.test(path); }   // 只允許刪這兩個資料夾裡的 JPG
 async function deleteMany(paths, msgEl) {
   let done = 0;
@@ -1164,27 +1203,43 @@ async function deleteMany(paths, msgEl) {
   paths.forEach(p => { const n = p.split("\\").pop(); if (!left.includes(p) && devDoc.data.photos[n]) setChoice(n, {}); });   // 之後同名的新照片不會沿用
   return { left };
 }
-const filesFor = origPaths => [].concat(...origPaths.map(p => gal.pairOf.get(p) ? [p, gal.pairOf.get(p).path] : [p]));
-async function confirmDelete(btn, label, paths, msgEl, after, armLabel) {
-  if (!armed(btn, armLabel || "Tap again to delete")) { if (label) say(msgEl, label, "warn"); return; }
+const filesFor = (origPaths, orphans) => [].concat(...origPaths.map(p => gal.pairOf.get(p) ? [p, gal.pairOf.get(p).path] : [p]),
+  orphans ? gal.orphans.map(f => f.path) : []);   // 全部刪掉或清掉這批時，連沒有原檔的 ._FILM 一起刪，這卷從頭算
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const count = (n, word) => n === 1 ? word : plural(n, word);   // 按鈕上的張數：「Photo」「5 Photos」
+const these = n => n === 1 ? "This photo" : "These " + n + " photos";
+function ask(title, action, cancel) {   // 刪除確認的動作選單；按刪除回傳 true
+  return new Promise(res => {
+    const el = $("#ask"), done = v => { el.hidden = true; res(v); };
+    if (!el.hidden) $("#ask-cancel").click();   // 已經有一個開著：先當成取消，等它的流程才會結束
+    el.classList.toggle("dark", !!document.querySelector(".sheet.editor.on"));   // 在黑色的編輯畫面上也用深色
+    $("#ask-title").textContent = title + " This can't be undone."; $("#ask-ok").textContent = action; $("#ask-cancel").textContent = cancel || "Cancel";
+    $("#ask-ok").onclick = () => done(true); $("#ask-cancel").onclick = () => done(false);
+    el.onclick = ev => { if (ev.target === el) done(false); };
+    el.hidden = false;
+  });
+}
+async function confirmDelete(btn, title, action, paths, msgEl, after, cancel) {
+  if (!await ask(title, action, cancel)) return;
   btn.disabled = true;
   try {
     const r = await deleteMany(paths, msgEl);
-    say(msgEl, r.left.length ? r.left.length + " files couldn't be deleted" : "");
+    say(msgEl, r.left.length ? plural(r.left.length, "file") + " couldn't be deleted" : "");
     if (after) after(r);
   } catch (e) { say(msgEl, "Delete failed: " + e.message, "bad"); }
   btn.disabled = false; loadGallery();
 }
 $("#gal-del").onclick = () => {
-  const paths = filesFor([...gal.sel]);
-  confirmDelete($("#gal-del"), "", paths, $("#gal-msg"), () => gal.sel.clear(), "Delete " + gal.sel.size + "?");
+  const n = gal.sel.size, all = n === gal.orig.length;
+  confirmDelete($("#gal-del"), these(n) + " will be deleted from the camera" + (all ? " and the roll count will start over." : "."),
+    "Delete " + count(n, "Photo"), filesFor([...gal.sel], all), $("#gal-msg"), r => { gal.sel.clear(); if (all && !r.left.length) { setSelecting(false); say($("#gal-msg"), "Cleared the camera", "ok"); } });
 };
 function renderTidy() {   // ._FILM 裡沒有原檔的檔案：照片刪了，官方 App 沖洗時還是會沖出來
   const box = $("#gal-tidy"), n = gal.orphans.length; box.innerHTML = ""; box.hidden = !n;
   if (!n) return;
   const p = document.createElement("p"); p.className = "hint";
-  p.textContent = "The camera has " + n + " hidden backups of deleted photos";
-  const b = button("Clear", "btn danger", () => confirmDelete(b, "", gal.orphans.map(f => f.path), $("#gal-msg"), null, "Clear " + n + "?"));
+  p.textContent = "The camera has " + plural(n, "hidden backup") + " of deleted photos";
+  const b = button("Clear", "btn danger", () => confirmDelete(b, "The hidden backups will be deleted from the camera.", "Delete " + count(n, "Backup"), gal.orphans.map(f => f.path), $("#gal-msg")));
   box.append(p, b);
 }
 
@@ -1341,7 +1396,40 @@ async function developPhoto(f, img) {   // 依這張照片的底片、強度與�
   const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .92));
   cv.width = cv.height = 0;   // 馬上釋放大畫布，iOS 的畫布記憶體有限
   if (!blob) throw new Error("Couldn't export the photo");
-  return { blob, name: f.name.replace(/\.jpe?g$/i, "") + "_" + c.film.name + (Object.keys(c.adj).length ? "_edit" : "") + ".jpg" };
+  return { blob: await withExif(blob, shotTime(f)), name: f.name.replace(/\.jpe?g$/i, "") + "_" + c.film.name + (Object.keys(c.adj).length ? "_edit" : "") + ".jpg" };
+}
+
+/* 畫布輸出的 JPG 沒有 EXIF，存進「照片」會被當成存檔當下拍的，順序全亂。
+   補一段最小的 EXIF：拍攝時間（相機檔案清單的 TIME，跟原檔 EXIF 同一個時鐘）和相機型號。
+   不複製原檔的 EXIF：裡面有方向和未沖洗的縮圖，沖好的照片已經轉正了。 */
+function shotTime(f) {   // "YYYY:MM:DD HH:MM:SS"；沒有時間就用檔名裡的日期
+  if (isCamTime(f.time)) return f.time.replace(/\//g, ":");
+  const d = dateOf(f.name); return d === NO_DATE ? null : d.replace(/\//g, ":") + " 12:00:00";
+}
+function exifSegment(time) {   // 版面固定：TIFF 開頭算起，IFD0 在 8，字串從 62 開始；EXIF 子目錄在 98，字串從 140 開始
+  const seg = new Uint8Array(190), dv = new DataView(seg.buffer), T = 10;   // APP1 標頭 10 bytes，後面 180 bytes 是 TIFF
+  const str = (at, s) => { for (let i = 0; i < s.length; i++) seg[T + at + i] = s.charCodeAt(i); };   // 其他位置都是 0：字串結尾的 NUL、下一個 IFD 的位址
+  const ifd = (at, entries) => {
+    dv.setUint16(T + at, entries.length, true);
+    entries.forEach(([tag, type, n, v], i) => {
+      const e = at + 2 + i * 12;
+      dv.setUint16(T + e, tag, true); dv.setUint16(T + e + 2, type, true); dv.setUint32(T + e + 4, n, true);
+      typeof v === "string" ? str(e + 8, v) : dv.setUint32(T + e + 8, v, true);   // 4 bytes 以內直接放值，否則放位址
+    });
+  };
+  seg.set([0xff, 0xe1, 0, 188, 0x45, 0x78, 0x69, 0x66]);   // APP1，長度 188（2 + "Exif\0\0" + TIFF）
+  str(0, "II*"); dv.setUint32(T + 4, 8, true);   // little-endian TIFF
+  ifd(8, [[0x010f, 2, 10, 62], [0x0110, 2, 6, 72], [0x0132, 2, 20, 78], [0x8769, 4, 1, 98]]);   // Make、Model、DateTime、EXIF 子目錄
+  ifd(98, [[0x9000, 7, 4, "0232"], [0x9003, 2, 20, 140], [0x9004, 2, 20, 160]]);   // EXIF 版本、拍攝時間、數位化時間
+  str(62, "Rewindpix"); str(72, "PS135"); [78, 140, 160].forEach(at => str(at, time));
+  return seg;
+}
+async function withExif(blob, time) {   // 只讀檔頭；整張照片用 Blob 切片接起來，不複製進記憶體
+  if (!time) return blob;
+  const h = new Uint8Array(await blob.slice(0, 6).arrayBuffer());
+  if (h[0] !== 0xff || h[1] !== 0xd8) return blob;
+  const at = h[2] === 0xff && h[3] === 0xe0 ? 4 + (h[4] << 8 | h[5]) : 2;   // 放在 JFIF 後面
+  return new Blob([blob.slice(0, at), exifSegment(time), blob.slice(at)], { type: "image/jpeg" });
 }
 
 /* ---------- 全部拿出 ----------
@@ -1355,7 +1443,7 @@ function outShow(step, info, pct) {
 }
 async function openOut() {
   if (!gal.orig.length) return;
-  const run = ++out.run, list = gal.orig.slice();
+  const run = ++out.run, list = gal.orig.slice().reverse();   // 相簿是新的在前；存的時候從最舊的開始
   Object.assign(out, { files: [], fails: [], saved: false });
   $("#out-title").textContent = "Export all · " + list.length;
   $("#out-save").hidden = true; $("#out-go").hidden = true; $("#out-save").className = "btn primary"; $("#out-clearcard").hidden = true; say($("#out-msg"), "");
@@ -1372,19 +1460,20 @@ async function openOut() {
   const n = out.files.length;
   outShow(n + " developed", out.fails.length ? out.fails.length + " failed to develop and won't be cleared" : "");
   $("#out-save").hidden = !n; $("#out-save").textContent = "Save to Photos (" + n + ")";
-  $("#out-clearcard").hidden = !n; renderOutClear();
-}
-function renderOutClear() {
-  $("#out-clear").textContent = "Clear " + out.files.length + " from camera";
-  $("#out-clear").className = "btn danger";   // 清除是危險動作：存完也不當主要按鈕，按兩次才清
+  $("#out-clearcard").hidden = !n; $("#out-clear").textContent = "Clear " + n + " from camera";
 }
 $("#out-save").onclick = async () => {
   const sv = openSaver();   // 一定要在點擊當下打開
   if (!sv.ok) { outShow("The browser blocked the new tab", "Allow this site to open new windows, then try again."); return; }
-  sv.onSaved(n => {
-    out.saved = true; outShow("Saved to Photos", "Check that they are all in the Photos app, then clear them from the camera."); renderOutClear();
-    $("#out-go").hidden = true; $("#out-save").hidden = false;
-    $("#out-save").className = "btn"; $("#out-save").textContent = "Save again";   // 下一步是清除，主要按鈕讓給它
+  const run = out.run;
+  sv.onSaved(async () => {
+    if (run !== out.run) return;   // 面板已經關掉
+    const first = !out.saved; out.saved = true; $("#out-go").hidden = true;
+    outShow("Saved to Photos", "Check that they are all in the Photos app, then clear them from the camera.");
+    $("#out-save").hidden = false; $("#out-save").className = "btn"; $("#out-save").textContent = "Save again";   // 下一步是清除，主要按鈕讓給它
+    if (!first) return;   // 跟 Mac「照片」從相機匯入一樣：第一次存完問要不要刪掉相機上的
+    await whenVisible();
+    if (run === out.run && out.files.length) clearOut("Check that all " + out.files.length + " are in Photos first.", "Keep on Camera");
   });
   try {
     await sv.send(out.files.map(x => ({ name: x.name, blob: x.blob })));
@@ -1393,18 +1482,23 @@ $("#out-save").onclick = async () => {
   }
   catch (e) { outShow("The Save to Photos page didn't respond", "Open it once while you're online first: " + SAVER_URL); }
 };
+const whenVisible = () => new Promise(res => {   // 轉手頁在前景時先等著，回到這個畫面再問
+  if (!document.hidden) return res();
+  document.addEventListener("visibilitychange", function on() { if (!document.hidden) { document.removeEventListener("visibilitychange", on); res(); } });
+});
+function clearOut(lead, cancel) {   // 從相機刪掉這批；刪不掉的張數 confirmDelete 會寫在 out-msg
+  const n = out.files.length;
+  confirmDelete($("#out-clear"), (lead ? lead + " " : "") + these(n) + " will be deleted from the camera.", "Delete " + count(n, "Photo"), filesFor(out.files.map(x => x.path), true), $("#out-msg"),
+    r => { if (!r.left.length) { $("#out-close").onclick(); say($("#gal-msg"), "Deleted " + n + " from the camera", "ok"); } }, cancel);
+}
 $("#gal-out").onclick = openOut;
 $("#out-close").onclick = () => { out.run++; out.files = []; $("#out").classList.remove("on"); };
-$("#out-clear").onclick = () => {
-  const paths = filesFor(out.files.map(x => x.path)).concat(gal.orphans.map(f => f.path));   // 連同沒有原檔的 ._FILM 一起清
-  confirmDelete($("#out-clear"), (out.saved ? "" : "You haven't confirmed they're in Photos. ") + "This clears " + out.files.length + " from the camera.", paths, $("#out-msg"),
-    r => { if (!r.left.length) $("#out-close").onclick(); });
-};
+$("#out-clear").onclick = () => clearOut(out.saved ? "" : "You haven't saved them to Photos yet.");
 $("#v-delete").onclick = () => {
   const f = view.f; if (!f) return;
-  confirmDelete($("#v-delete"), "", filesFor([f.path]), $("#v-msg"), r => {
+  confirmDelete($("#v-delete"), "This photo will be deleted from the camera.", "Delete Photo", filesFor([f.path]), $("#v-msg"), r => {
     if (!r.left.length) { $("#viewer").classList.remove("on"); view.f = null; }
-  }, "Delete");
+  });
 };
 
 /* =====================================================================
@@ -1514,6 +1608,7 @@ function watchFocus(el, isOpen, first, close) {
 }
 document.querySelectorAll(".sheet").forEach(el => watchFocus(el, () => el.classList.contains("on"), () => el.querySelector("header button"), () => el.querySelector("header button").click()));
 watchFocus($("#v-export"), () => !$("#v-export").hidden, () => $("#v-export button"), closeExport);
+watchFocus($("#ask"), () => !$("#ask").hidden, () => $("#ask-cancel"), () => $("#ask-cancel").click());
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && overlays.length) overlays[overlays.length - 1].close(); });
 
 /* ---------- 一般 HTTP 請求（讀寫記憶卡 /APP/ 的檔案），一樣排進相機的請求隊伍 ---------- */
@@ -1532,6 +1627,7 @@ function route() {
   const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "film";
   TABS.forEach(t => $("#page-" + t).classList.toggle("on", t === tab));
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
+  if (tab !== "gallery" && gal.selecting) setSelecting(false);   // 選取模式會藏起分頁列，離開相簿就結束
   if (tab === "gallery") loadGallery();   // 每次切到相簿都重新讀清單，縮圖沿用
   if (tab === "settings") loadInfo();
   if (tab === "film") { renderLibrary(); if (camReadAt && Date.now() - camReadAt > 5000) readCamera(); }   // 回到底片頁時重新讀相機
